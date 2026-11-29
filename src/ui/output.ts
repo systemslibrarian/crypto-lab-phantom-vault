@@ -7,7 +7,7 @@ export interface OutputController {
     password: string,
     charsetSize: number,
     length: number,
-    passphraseEntropyBits: number,
+    passphraseEntropyBits: number | null,
   ) => void;
   setStatus: (message: string) => void;
   clear: () => void;
@@ -81,7 +81,7 @@ export function createOutput(): OutputController {
       </div>
       <dl class="entropy-breakdown">
         <div class="entropy-row">
-          <dt>Entropy upper bound</dt>
+          <dt id="entropy-effective-name">Combined upper bound</dt>
           <dd id="entropy-effective">n/a</dd>
         </div>
         <div class="entropy-row">
@@ -89,7 +89,7 @@ export function createOutput(): OutputController {
           <dd id="entropy-ceiling">n/a</dd>
         </div>
         <div class="entropy-row">
-          <dt>Master passphrase (upper bound)</dt>
+          <dt id="entropy-passphrase-name">Passphrase ASCII composition heuristic</dt>
           <dd id="entropy-passphrase">n/a</dd>
         </div>
       </dl>
@@ -103,6 +103,7 @@ export function createOutput(): OutputController {
   const revealButton = requireNode<HTMLButtonElement>(wrapper, '#reveal-password');
   const copyStatus = requireNode<HTMLElement>(wrapper, '#copy-status');
   const entropyEffective = requireNode<HTMLElement>(wrapper, '#entropy-effective');
+  const entropyEffectiveName = requireNode<HTMLElement>(wrapper, '#entropy-effective-name');
   const entropyCeiling = requireNode<HTMLElement>(wrapper, '#entropy-ceiling');
   const entropyPassphrase = requireNode<HTMLElement>(wrapper, '#entropy-passphrase');
   const entropyNote = requireNode<HTMLElement>(wrapper, '#entropy-note');
@@ -167,7 +168,7 @@ export function createOutput(): OutputController {
     password: string,
     charsetSize: number,
     length: number,
-    passphraseEntropyBits: number,
+    passphraseEntropyBits: number | null,
   ): void {
     passwordInput.value = password;
     passwordInput.type = 'password';
@@ -177,15 +178,38 @@ export function createOutput(): OutputController {
     const ceilingBits = estimateEntropyBits(charsetSize, length);
     // ...but a deterministic deriver can never produce MORE entropy than the
     // secret it started from. The weakest link wins.
-    const effectiveBits = Math.min(ceilingBits, passphraseEntropyBits, PBKDF2_SEED_BITS);
-    const capped = passphraseEntropyBits < Math.min(ceilingBits, PBKDF2_SEED_BITS);
-    const seedLimited = PBKDF2_SEED_BITS < Math.min(ceilingBits, passphraseEntropyBits);
+    const effectiveBits = passphraseEntropyBits === null
+      ? Math.min(ceilingBits, PBKDF2_SEED_BITS)
+      : Math.min(ceilingBits, passphraseEntropyBits, PBKDF2_SEED_BITS);
+    const capped = passphraseEntropyBits !== null
+      && passphraseEntropyBits < Math.min(ceilingBits, PBKDF2_SEED_BITS);
+    const seedLimited = passphraseEntropyBits !== null
+      && PBKDF2_SEED_BITS < Math.min(ceilingBits, passphraseEntropyBits);
 
-    const strength = strengthLabel(effectiveBits);
+    entropyEffectiveName.textContent = passphraseEntropyBits === null
+      ? 'Format/seed reachable-support ceiling'
+      : 'Combined upper bound (ASCII heuristic + seed)';
 
     entropyEffective.textContent = `${effectiveBits.toFixed(1)} bits`;
     entropyCeiling.textContent = `${ceilingBits.toFixed(1)} bits (${length} chars × log₂ ${charsetSize})`;
-    entropyPassphrase.textContent = `${passphraseEntropyBits.toFixed(1)} bits`;
+    entropyPassphrase.textContent = passphraseEntropyBits === null
+      ? 'not shown — outside printable ASCII'
+      : `${passphraseEntropyBits.toFixed(1)} bits`;
+    if (passphraseEntropyBits === null) {
+      entropyNote.textContent =
+        `The passphrase is outside the printable-ASCII composition heuristic, so no passphrase entropy figure or strength band is shown. The ${ceilingBits.toFixed(1)}-bit format ceiling and ${PBKDF2_SEED_BITS}-bit seed ceiling only limit reachable output support; actual entropy and output probabilities remain unknown.`;
+      strengthLabelNode.textContent = 'Strength: not estimated';
+      strengthBar.style.width = '0%';
+      strengthTrack.setAttribute('aria-valuenow', '0');
+      strengthTrack.setAttribute(
+        'aria-valuetext',
+        'Strength not estimated; passphrase is outside the printable ASCII composition heuristic',
+      );
+      liveRegion.textContent =
+        `Password derived. Strength not estimated for non-ASCII input. Format/seed reachable-support ceiling: ${effectiveBits.toFixed(0)} bits; actual passphrase entropy is unknown.`;
+      return;
+    }
+    const strength = strengthLabel(effectiveBits);
     const bothCeilings =
       ` All numbers are upper bounds: the fixed-context pipeline is limited by its ${PBKDF2_SEED_BITS}-bit PBKDF2 seed. The actual entropy is not measured; the passphrase figure is length × log₂(apparent character pool), assuming uniform selection from that pool. A phrase in an attacker's dictionary remains guessable no matter what it scores here — try the Break-it panel below.`;
     entropyNote.textContent =
@@ -219,6 +243,7 @@ export function createOutput(): OutputController {
 
   function clear(): void {
     passwordInput.value = '';
+    entropyEffectiveName.textContent = 'Combined upper bound';
     entropyEffective.textContent = 'n/a';
     entropyCeiling.textContent = 'n/a';
     entropyPassphrase.textContent = 'n/a';

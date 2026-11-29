@@ -254,7 +254,7 @@ test('no live panel keeps describing the passphrase after the field is cleared',
   await page.fill('#username', 'you@example.com');
 
   // Before deriving: the panel is describing a passphrase that is really there.
-  await expect(page.locator('#cap-caption')).toContainText('composition ceiling');
+  await expect(page.locator('#cap-caption')).toContainText('Printable-ASCII composition heuristic');
   expect((await page.locator('#cap-verdict').innerText()).length).toBeGreaterThan(0);
 
   await page.click('#derive-button');
@@ -314,6 +314,31 @@ test('editing a derivation input retires every result it produced', async ({ pag
   const next = await derive(page, 'password123', 'gitlab.example');
   expect(next).toHaveLength(20);
   await expect(page.locator('#state-list .state-item').first()).toBeAttached();
+});
+
+test('version bounds are shared and Unicode input does not receive an ASCII strength estimate', async ({
+  page,
+}) => {
+  await page.goto('.');
+
+  await expect(page.locator('#version')).toHaveAttribute('min', '1');
+  await expect(page.locator('#version')).toHaveAttribute('max', '999');
+  await expect(page.locator('#version-hint')).toContainText('1–999');
+
+  await page.fill('#master-passphrase', 'correct🔐horse');
+  await expect(page.locator('#cap-caption')).toContainText('Passphrase estimate withheld');
+  await expect(page.locator('#cap-caption')).toContainText('outside the printable-ASCII');
+
+  await page.fill('#service', 'example.com');
+  await page.fill('#username', 'student');
+  await page.click('#derive-button');
+  await expect(page.locator('#pipeline-status')).toHaveAttribute('data-state', 'done', {
+    timeout: 60_000,
+  });
+
+  await expect(page.locator('#entropy-passphrase')).toContainText('not shown');
+  await expect(page.locator('#strength-label')).toHaveText('Strength: not estimated');
+  await expect(page.locator('#entropy-note')).toContainText('outside the printable-ASCII');
 });
 
 /**

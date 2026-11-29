@@ -2,12 +2,12 @@
 
 ## What It Is
 
-Phantom Vault is a stateless password derivation demo that combines PBKDF2-SHA-256, HMAC-DRBG (SP 800-90A Rev.1 §10.1.2), and rejection sampling to deterministically produce service-specific passwords. It solves the problem of storing synced password vault data by regenerating credentials from a master passphrase plus context (`service`, `username`, and `version`). The model is symmetric and deterministic: whoever knows the same inputs can regenerate the same output. This is not asymmetric cryptography, zero-knowledge proof storage, or threshold key management, and it does not provide account recovery if the passphrase is lost.
+Phantom Vault is a stateless password derivation demo that combines PBKDF2-SHA-256, the HMAC_DRBG state-transition algorithm from SP 800-90A Rev.1 §10.1.2, and rejection sampling to deterministically produce service-specific passwords. Its surrounding invocation is a teaching profile: PBKDF2 output is supplied as the seed-like input and deterministic public context bytes are supplied in the nonce position. Those choices do not claim conformance with NIST's entropy-input, nonce, salt, or deployment profiles. The model is symmetric and deterministic: whoever knows the same inputs can regenerate the same output. This is not asymmetric cryptography, zero-knowledge proof storage, or threshold key management, and it does not provide account recovery if the passphrase is lost.
 
 ## When to Use It
 
 - You want deterministic per-service passwords without syncing a vault: the same inputs always reproduce the same password on any device.
-- You need explicit rotation by version number: incrementing `version` gives a new output while old versions remain reproducible.
+- You need explicit rotation by version number: incrementing `version` requests a new derivation while old versions remain reproducible. Because the output space is finite, the site must verify the observed replacement rather than assume every version is collision-free.
 - You want an auditable educational pipeline: the UI exposes progress and DRBG state snapshots so each derivation stage is inspectable.
 - You should not use it when users need recovery workflows: because no secrets are stored, forgotten master passphrases cannot be recovered.
 - You should not use it where policy requires random one-time generated passwords per account: this design is deterministic by definition.
@@ -17,33 +17,33 @@ Phantom Vault is a stateless password derivation demo that combines PBKDF2-SHA-2
 
 **[systemslibrarian.github.io/crypto-lab-phantom-vault](https://systemslibrarian.github.io/crypto-lab-phantom-vault/)**
 
-The demo derives passwords in-browser from a master passphrase plus service context and selected charset rules. You can tune service, username, version, output length, and character class toggles (`lowercase`, `uppercase`, `digits`, `symbols`), then run derivation and inspect pipeline/proof output. The demo does not encrypt/decrypt stored payloads; it only derives deterministic passwords.
+The demo derives passwords in-browser from a master passphrase plus service context and selected charset rules. You can tune service, username, version, output length, and character class toggles (`lowercase`, `uppercase`, `digits`, `symbols`), then run derivation and inspect pipeline/comparison output. The demo does not encrypt/decrypt stored payloads; it only derives deterministic passwords.
 
-The strength readout reports an **entropy upper bound** as `min(master-passphrase composition ceiling, output-format ceiling, 256-bit PBKDF2 seed ceiling)`. It does not measure actual entropy. With public context fixed, the deterministic pipeline maps a 32-byte secret seed to one output: it cannot reach more than 2^256 passwords, even when the format admits more strings. A weak passphrase can impose a much lower limit.
+For printable-ASCII passphrases, the strength readout reports a **composition heuristic** alongside the output-format and 256-bit seed ceilings. It does not measure actual entropy. With public context fixed, the deterministic pipeline maps a 32-byte seed to one output: it cannot reach more than 2^256 passwords, even when the format admits more strings. For non-ASCII input, the page withholds the passphrase figure and strength band rather than mapping arbitrary Unicode into a 33-character ASCII punctuation class; the distinct format and seed ceilings remain visible.
 
-All three terms are ceilings, and the readout says so. The passphrase figure is `length x log2(apparent character pool)` — a composition model assuming uniform selection, not a measurement of a human-chosen phrase's entropy. It cannot certify strength, so only the `Weak` band is stated as a verdict; every band above it is printed as `at most ...`. `password123` scores 56.9 bits here and the Break-it panel recovers it at guess 5 of the shipped 8-line wordlist.
+The printable-ASCII passphrase figure is `length x log2(apparent character pool)` — a composition heuristic assuming uniform selection, not a measurement of a human-chosen phrase's entropy. It cannot certify strength, so only the `Weak` band is stated as a verdict; every band above it is printed as `at most ...`. `password123` scores 56.9 bits here and the Break-it panel recovers it at guess 5 of the shipped 8-line wordlist.
 
 Five interactive exhibits let you *feel* that lesson rather than just read it:
 
-1. **The entropy cap.** A two-bar chart plots format capacity against an entropy upper bound, with a dashed line marking the lower of the composition model and the 256-bit seed limit. Neither bar measures actual entropy. Drag **Length** and toggle character classes: format capacity can climb beyond 256 bits, but the entropy upper bound cannot. A one-click **"Try a weak passphrase (`password123`)"** preset cranks every knob to maximum and shows the much lower composition ceiling holding firm.
+1. **The entropy cap.** A two-bar chart plots format capacity against a combined ceiling, with a dashed line marking the lower of the printable-ASCII composition heuristic and the 256-bit seed limit. Neither bar measures actual entropy. Non-ASCII input suppresses the composition term. Drag **Length** and toggle character classes: format capacity can climb beyond 256 bits, but reachable support from the fixed-width seed cannot. A one-click **"Try a weak passphrase (`password123`)"** preset cranks every knob to maximum and shows the much lower ASCII composition ceiling holding firm.
 2. **Seeing modulo bias.** Two side-by-side histograms enumerate the complete 256-value byte domain, contrasting naive `byte % N` mapping with rejection sampling. Because these are exact mapping counts rather than a small random sample, the favoured low positions and the equal accepted counts are guaranteed to appear correctly. A separate run note reports how many generated bytes happened to land in the rejected tail without treating that observation as statistical proof.
 3. **The DRBG ratchet.** Each `Generate` call is shown stepping the internal state forward — `K,V (before) → HMAC → K,V (after)` — with a plain-language note that **K** is the current HMAC key and **V** the running value, making "reproducible yet non-repeating" tangible.
-4. **Prove It.** The panel runs the real derivation several times with controlled input changes and tabulates the outputs with a pass/fail verdict, proving all three behavioral claims live: determinism (same inputs → same password), rotation (new `version` → new password), and context separation (different `service` → different password).
+4. **Compare It.** The panel runs the real derivation several times with controlled input changes. Identical inputs demonstrate the construction's deterministic behavior. Differences after changing `version` or `service` are observations from that run, not proof that every distinct input has a distinct output; finite password spaces permit collisions. Version is a shared whole-number field from 1 through 999, and the panel explicitly declines to increment the upper endpoint.
 5. **Break It — crack the master passphrase.** Exhibit 1 asserts that a weak passphrase caps effective strength; this one makes that falsifiable. After a derivation the panel is handed exactly what an attacker who stole *one* derived password would hold — the password and the public context (service, username, version, length, charset), never the passphrase, which is cleared from the form first. It then runs an offline dictionary attack: every candidate goes through the *real* pipeline (PBKDF2 at the shipped iteration count, HMAC-DRBG, rejection sampling) and the output is compared to the stolen password. A hit reports the credential-consistent candidate, format capacity, and a reachable-support upper bound limited by the seed. For the 64-character, 89-symbol format with every class required, the valid-string count is about 414.446 bits; reachable support is at most 256 bits. Seed collisions and later mapping collisions are both possible. Format counting supplies no output distribution, exact collision odds, entropy measurement or proof that the candidate is the unique original passphrase. The cross-service password is a real computed prediction that needs independent confirmation. A miss reports an honest exhaustion rather than a claim of safety. The search is deliberately toy-scale (8 candidates, one tab, sequential); the measured rate describes this tab, not an estimate of a dedicated attacker's speed.
 
 ## What Can Go Wrong
 
 - Master passphrase compromise cascades globally: if an attacker learns the passphrase, every derived credential can be regenerated.
 - Weak or low-entropy passphrase selection: deterministic generation cannot compensate for guessable input material.
-- Context collisions (`service`, `username`, `version`) across accounts: reused context produces identical outputs and defeats separation.
+- Reused context (`service`, `username`, `version`) produces identical outputs. Distinct contexts can also collide in the finite password space, so a rotation must be checked at the destination account.
 - Incorrect implementation of rejection sampling: modulo-biased mapping would skew distribution and reduce effective password strength.
 - Operational misuse of versioning: failing to track version changes can lock users out after rotation.
 
 ## Real-World Usage
 
 - PKCS #5 / RFC 8018 PBKDF2: defines PBKDF2 for password-based key derivation used broadly in application and credential protection workflows.
-- NIST SP 800-132: recommends PBKDF2 for deriving cryptographic keys from passwords in federal guidance.
-- NIST SP 800-90A Rev.1 HMAC-DRBG: standardizes the DRBG construction implemented by this project for deterministic pseudorandom byte generation.
+- NIST SP 800-132: defines a storage-oriented PBKDF2 profile with salt-generation requirements that this deterministic teaching context does not claim to satisfy.
+- NIST SP 800-90A Rev.1 HMAC_DRBG: specifies the state transition exercised by this project. A conforming RBG instantiation has entropy-input and nonce requirements beyond reusing that algorithm.
 - OpenSSL PKCS #8 encrypted private keys (`PBES2`): commonly uses PBKDF2 parameters when protecting private keys with passphrases.
 - WPA2-PSK (`PBKDF2-HMAC-SHA1`): derives Wi-Fi pre-shared key material from passphrases using the PBKDF2 design family.
 
@@ -66,12 +66,12 @@ npm run dev
 
 ## Verifying Correctness
 
-A deterministic crypto pipeline is only trustworthy if you can prove each stage is correct. This project ships that proof rather than asserting it in comments:
+A deterministic crypto pipeline needs bounded, reproducible evidence for each stage. This project ships checks for the named implementation claims rather than treating a few outputs as a proof of deployment security:
 
-- **HMAC-DRBG known-answer test.** `src/crypto/hmac-drbg.test.ts` runs the official NIST CAVP HMAC_DRBG / SHA-256 vector (no-reseed, prediction-resistance-false). If the implementation deviates from SP 800-90A Rev.1 §10.1.2 by a single bit, this test fails.
+- **HMAC-DRBG known-answer test.** `src/crypto/hmac-drbg.test.ts` runs one official NIST CAVP HMAC_DRBG / SHA-256 invocation (no-reseed, prediction-resistance-false). It validates the isolated state transition for those inputs; it does not validate the teaching pipeline's PBKDF2-derived seed, deterministic context bytes, or NIST deployment conformance.
 - **Uniform-mapping test.** `npm run verify:uniformity` maps 100,000 random bytes through the rejection sampler and runs a chi-square goodness-of-fit test against the uniform distribution, comparing the statistic to the computed critical value (df = charset − 1, with a strict α = 1e-4 so the automated check is non-flaky while still catching genuine bias). This demonstrates that rejection sampling removes the modulo bias that `byte % N` would introduce.
 - **Attack tests.** `src/attack/cracker.test.ts` drives the offline cracker against real derivations and pins both outcomes: a passphrase inside the wordlist is recovered at the right guess index and its cross-service pivot equals an independently derived password, while a passphrase outside the list exhausts and recovers nothing. It also checks that the *correct* passphrase under altered public context, and a truncated stolen password, both fail — so the match cannot be loosened into a membership or prefix test. Because the exhibit's real claim is not "the cracker works" but "the cracker only ever holds what an attacker holds", that claim is now tested directly: the stolen credential is asserted to carry no passphrase field, a spy on the derivation records that every guess run through the pipeline came from the wordlist and nowhere else (the one extra call being the pivot, which is allowed the passphrase only because the search just reproduced the stolen credential), and — the sharpest of them — a credential *deliberately contaminated* with the true passphrase, searched with a wordlist that does not contain it, must still recover nothing. An attack panel that quietly read the secret would pass every other test in this file and fail that one. `e2e/claims.spec.ts` repeats both paths in a browser and checks the panel's verdicts against values the vault's own deriver produces on screen: the pivot prediction on the success path, and on the failure path both the credential the search exhausted against and the pivot it goes on to predict once the wordlist contains the passphrase — proving the miss was about the wordlist and nothing else.
-- **Pipeline property tests.** `src/derive/pipeline.test.ts` asserts the three behavioral claims the UI makes: determinism (same inputs → same password), rotation (a new `version` → a new password, old versions still reproducible), and context separation (changing `service`/`username` changes the output).
+- **Pipeline checks.** `src/derive/pipeline.test.ts` proves determinism for identical serialized inputs and pins selected changed-input examples as known observations. Those examples do not establish an injective mapping: version and service changes can collide after mapping into a finite password space.
 - **Capacity and seed controls.** `src/crypto/charset.test.ts` independently counts valid 64-character strings with exact BigInt dynamic programming, rather than reusing the floating-point inclusion-exclusion implementation. UI tests check that a large composition figure and format capacity above 256 cannot raise the seed ceiling. `e2e/seed-cap.spec.ts` derives and cracks a long output with the real worker/pipeline at desktop, 380px and 320px widths, checking the separate capacity/support disclosures and the absence of a uniqueness claim. These controls do not measure the seed distribution or establish full security.
 
 Run everything with:
@@ -85,8 +85,10 @@ npm run test:e2e # full browser, accessibility and teaching controls
 
 ## Data Sources
 
-- NIST SP 800-90A Rev.1, HMAC-DRBG (§10.1.2)
-- NIST SP 800-132, PBKDF2 recommendations
+- [ECMAScript Number safe-integer semantics](https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-number.issafeinteger)
+- [NIST SP 800-90A Rev.1](https://doi.org/10.6028/NIST.SP.800-90Ar1), HMAC_DRBG (§§8.6 and 10.1.2)
+- [NIST SP 800-132](https://doi.org/10.6028/NIST.SP.800-132), PBKDF2 storage guidance and salt requirements
+- [RFC 8018](https://www.rfc-editor.org/rfc/rfc8018), PBKDF2 parameters and salt-purpose guidance (§§4 and 5.2)
 - NIST CAVP DRBGVS HMAC_DRBG/SHA-256 known-answer vectors (used in the test suite)
 - OWASP Password Storage Cheat Sheet
 

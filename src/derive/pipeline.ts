@@ -2,6 +2,7 @@ import { buildCharset, hasRequiredCharacterClasses, mapBytesToPassword } from '.
 import { hmacDrbgGenerate, hmacDrbgInstantiate, type InternalDRBGState } from '../crypto/hmac-drbg';
 import { deriveSeedsWithProgress } from '../crypto/pbkdf2';
 import type { DerivationResult, DRBGState, VaultInputs } from '../types/vault';
+import { isSupportedVersion, MAX_VERSION, MIN_VERSION } from './version';
 
 const encoder = new TextEncoder();
 const PERSONALIZATION = encoder.encode('phantom-vault:v1');
@@ -26,8 +27,8 @@ export async function derivePassword(
   // a fractional length reached the mapper, whose `while (chars.length <
   // length)` loop then emitted ceil(length) characters — a 20.5 in the form's
   // number input produced a 21-character password labelled 20.5.
-  if (!Number.isInteger(inputs.version) || inputs.version < 1) {
-    throw new Error('Version must be a whole number of at least 1.');
+  if (!isSupportedVersion(inputs.version)) {
+    throw new Error(`Version must be a whole number from ${MIN_VERSION} through ${MAX_VERSION}.`);
   }
 
   if (!Number.isInteger(inputs.length) || inputs.length < 8 || inputs.length > 64) {
@@ -44,6 +45,10 @@ export async function derivePassword(
   const seedResult = await deriveSeedsWithProgress(inputs, (pct) => onProgress('stretching', pct));
   onProgress('instantiating', 10);
 
+  // Teaching profile, not a NIST-conformant RBG instantiation: the first two
+  // inputs are deterministic PBKDF2 output and public context bytes. The
+  // isolated state transition is HMAC_DRBG, but these are not claims that the
+  // surrounding entropy-input and nonce requirements have been met.
   const instantiate = await hmacDrbgInstantiate(seedResult.seed, seedResult.salt, PERSONALIZATION);
   const snapshots: DRBGState[] = [instantiate.snapshot];
 

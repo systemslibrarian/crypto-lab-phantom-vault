@@ -7,6 +7,7 @@ import {
   chiSquareUniformity,
   estimateEntropyBits,
   estimatePassphraseEntropyBits,
+  hasPrintableAsciiCompositionModel,
   hasRequiredCharacterClasses,
   mapBytesToPassword,
   validOutputBits,
@@ -124,6 +125,16 @@ test('estimatePassphraseEntropyBits reflects pool size and grows with classes', 
   const lower = estimatePassphraseEntropyBits('abcdefgh');
   const mixed = estimatePassphraseEntropyBits('abcdEF12');
   assert.ok(mixed > lower, 'adding character classes must raise the upper-bound estimate');
+});
+
+test('the passphrase composition heuristic is limited to printable ASCII', () => {
+  assert.equal(hasPrintableAsciiCompositionModel('correct horse 123!'), true);
+  assert.equal(hasPrintableAsciiCompositionModel('correct🔐horse'), false);
+  assert.equal(hasPrintableAsciiCompositionModel('café'), false);
+  assert.throws(
+    () => estimatePassphraseEntropyBits('correct🔐horse'),
+    /outside the printable-ASCII composition model/,
+  );
 });
 
 test('hasRequiredCharacterClasses enforces every enabled class', () => {

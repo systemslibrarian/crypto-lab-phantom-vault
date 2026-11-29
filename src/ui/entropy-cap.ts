@@ -1,5 +1,10 @@
 import { DEFAULT_WORDLIST } from '../attack/cracker';
-import { buildCharset, estimateEntropyBits, estimatePassphraseEntropyBits } from '../crypto/charset';
+import {
+  buildCharset,
+  estimateEntropyBits,
+  estimatePassphraseEntropyBits,
+  hasPrintableAsciiCompositionModel,
+} from '../crypto/charset';
 import type { CharsetConfig, VaultInputs } from '../types/vault';
 import { PBKDF2_SEED_BITS } from '../crypto/seed-size';
 
@@ -54,15 +59,16 @@ export function createEntropyCap(): EntropyCapController {
     <p class="helper-text">
       A deterministic deriver can never output more randomness than the master passphrase
       it started from. Drag <strong>Length</strong> and toggle character classes above and
-      watch the <strong>format ceiling</strong> climb — while the <strong>entropy upper bound</strong>
-      cannot exceed either the composition model or the ${PBKDF2_SEED_BITS}-bit seed. That gap is why passphrase choice matters
+      watch the <strong>format ceiling</strong> climb — while the <strong>combined upper bound</strong>
+      cannot exceed either the printable-ASCII composition heuristic or the ${PBKDF2_SEED_BITS}-bit seed. That gap is why passphrase choice matters
       more than a long password.
     </p>
     <p class="helper-text">
-      <strong>Read both bars as ceilings.</strong> The passphrase figure is
+      <strong>Read both bars as ceilings.</strong> For printable ASCII only, the passphrase figure is
       length × log₂(apparent character pool) — a bound that assumes the phrase was drawn
       uniformly from that pool, which no human-chosen phrase is. It cannot certify strength;
-      it can only rule it out. <code>password123</code> scores 57 bits here and the Break-it
+      it can only rule it out. Non-ASCII input is outside that heuristic, so the page withholds
+      the passphrase figure instead of treating Unicode as ASCII punctuation. <code>password123</code> scores 57 bits here and the Break-it
       panel below recovers it from a ${WORDLIST_SIZE}-line wordlist.
     </p>
 
@@ -76,7 +82,7 @@ export function createEntropyCap(): EntropyCapController {
         <span class="cap-value" id="cap-ceiling-value">0 bits</span>
       </div>
       <div class="cap-row">
-        <span class="cap-name" id="cap-effective-name">Entropy upper bound</span>
+        <span class="cap-name" id="cap-effective-name">Combined upper bound (ASCII heuristic + seed)</span>
         <div class="cap-track">
           <div class="cap-bar cap-bar-effective" id="cap-effective-bar"></div>
           <div class="cap-line" id="cap-line-2" aria-hidden="true"></div>
@@ -100,6 +106,7 @@ export function createEntropyCap(): EntropyCapController {
   const effectiveBar = requireNode<HTMLElement>(wrapper, '#cap-effective-bar');
   const ceilingValue = requireNode<HTMLElement>(wrapper, '#cap-ceiling-value');
   const effectiveValue = requireNode<HTMLElement>(wrapper, '#cap-effective-value');
+  const effectiveName = requireNode<HTMLElement>(wrapper, '#cap-effective-name');
   const line1 = requireNode<HTMLElement>(wrapper, '#cap-line');
   const line2 = requireNode<HTMLElement>(wrapper, '#cap-line-2');
   const caption = requireNode<HTMLElement>(wrapper, '#cap-caption');
@@ -115,11 +122,17 @@ export function createEntropyCap(): EntropyCapController {
     const size = charsetSize(inputs.charset);
     const length = Number.isFinite(inputs.length) ? inputs.length : 0;
     const ceilingBits = estimateEntropyBits(size, length);
-    const passphraseBits = estimatePassphraseEntropyBits(inputs.masterPassphrase);
-    const secretCeiling = Math.min(passphraseBits, PBKDF2_SEED_BITS);
+    const asciiModel = hasPrintableAsciiCompositionModel(inputs.masterPassphrase);
+    const passphraseBits = asciiModel
+      ? estimatePassphraseEntropyBits(inputs.masterPassphrase)
+      : null;
+    const secretCeiling = passphraseBits === null
+      ? PBKDF2_SEED_BITS
+      : Math.min(passphraseBits, PBKDF2_SEED_BITS);
     const effectiveBits = Math.min(ceilingBits, secretCeiling);
     const capped = secretCeiling < ceilingBits;
-    const seedLimited = PBKDF2_SEED_BITS < Math.min(ceilingBits, passphraseBits);
+    const seedLimited = passphraseBits !== null
+      && PBKDF2_SEED_BITS < Math.min(ceilingBits, passphraseBits);
 
     ceilingBar.style.width = `${pct(ceilingBits)}%`;
     effectiveBar.style.width = `${pct(effectiveBits)}%`;
@@ -135,6 +148,7 @@ export function createEntropyCap(): EntropyCapController {
     line2.style.opacity = hasPassphrase ? '1' : '0';
 
     if (!hasPassphrase) {
+      effectiveName.textContent = 'Combined upper bound (ASCII heuristic + seed)';
       caption.textContent =
         'Type a master passphrase above — the dashed line will appear where it caps effective strength.';
       verdict.textContent = '';
@@ -142,7 +156,18 @@ export function createEntropyCap(): EntropyCapController {
       return;
     }
 
-    caption.textContent = `Master-passphrase composition ceiling: ${passphraseBits.toFixed(0)} bits; PBKDF2 seed ceiling: ${PBKDF2_SEED_BITS} bits. The dashed line marks the lower ceiling. Actual entropy is not measured: it depends on how the passphrase was chosen and can be far lower.`;
+    if (passphraseBits === null) {
+      effectiveName.textContent = 'Format/seed reachable-support ceiling';
+      caption.textContent =
+        `Passphrase estimate withheld: this input is outside the printable-ASCII composition heuristic. The ${ceilingBits.toFixed(0)}-bit format ceiling and ${PBKDF2_SEED_BITS}-bit seed ceiling remain distinct; actual passphrase entropy is unknown.`;
+      verdict.textContent =
+        `No passphrase-strength band is computed for this Unicode input. The displayed ${effectiveBits.toFixed(0)}-bit value limits reachable output support from format and seed only; it is not a passphrase entropy estimate or a uniformity claim.`;
+      effectiveBar.dataset.capped = 'false';
+      return;
+    }
+
+    effectiveName.textContent = 'Combined upper bound (ASCII heuristic + seed)';
+    caption.textContent = `Printable-ASCII composition heuristic: ${passphraseBits.toFixed(0)} bits; PBKDF2 seed ceiling: ${PBKDF2_SEED_BITS} bits. The dashed line marks the lower ceiling. Actual entropy is not measured: it depends on how the passphrase was chosen and can be far lower.`;
     effectiveBar.dataset.capped = capped ? 'true' : 'false';
 
     // Both branches used to state the composition bound as a measurement. It is

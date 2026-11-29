@@ -52,6 +52,20 @@ test('a 64-character format and large composition figure cannot exceed the 256-b
   assert.match(text(out.element, '#entropy-note'), /actual entropy.*not measured/i);
 });
 
+test('output withholds passphrase and strength estimates outside the ASCII model', () => {
+  const out = createOutput();
+  out.setOutput('whatever-the-password-is', 89, 20, null);
+
+  assert.match(text(out.element, '#entropy-passphrase'), /^not shown/);
+  assert.equal(text(out.element, '#strength-label'), 'Strength: not estimated');
+  assert.match(text(out.element, '#entropy-effective-name'), /format\/seed/i);
+  assert.match(text(out.element, '#entropy-note'), /outside the printable-ASCII/i);
+  assert.equal(
+    out.element.querySelector('#strength-track')?.getAttribute('aria-valuenow'),
+    '0',
+  );
+});
+
 /**
  * Regression — the page rated passphrases its own Break-it panel cracks.
  *

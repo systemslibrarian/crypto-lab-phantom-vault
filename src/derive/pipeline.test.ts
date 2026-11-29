@@ -29,12 +29,12 @@ test('determinism: identical inputs reproduce the identical password', async () 
   assert.equal(a.password.length, 20);
 });
 
-test('rotation: bumping the version yields a different password, old version still reproducible', async () => {
+test('selected rotation example differs while the old version stays reproducible', async () => {
   const v1 = await derivePassword(inputs({ version: 1 }), noop);
   const v2 = await derivePassword(inputs({ version: 2 }), noop);
   const v1Again = await derivePassword(inputs({ version: 1 }), noop);
 
-  assert.notEqual(v1.password, v2.password, 'a new version must produce a new password');
+  assert.notEqual(v1.password, v2.password, 'this fixed version-1/version-2 example differs');
   assert.equal(v1.password, v1Again.password, 'an old version must remain reproducible');
 });
 
@@ -75,6 +75,11 @@ test('metadata reports the PBKDF2 work factor and DRBG byte accounting', async (
 test('validation: empty passphrase and version < 1 are rejected', async () => {
   await assert.rejects(() => derivePassword(inputs({ masterPassphrase: '   ' }), noop));
   await assert.rejects(() => derivePassword(inputs({ version: 0 }), noop));
+  await assert.rejects(() => derivePassword(inputs({ version: 1_000 }), noop), /1 through 999/);
+  await assert.rejects(
+    () => derivePassword(inputs({ version: Number.MAX_SAFE_INTEGER + 1 }), noop),
+    /1 through 999/,
+  );
 });
 
 /**

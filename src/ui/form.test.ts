@@ -30,6 +30,17 @@ test('getInputs reads defaults and trims service/username', () => {
   });
 });
 
+test('the version field and its learner-facing hint share the supported 1–999 range', () => {
+  const form = createForm();
+  const version = form.element.querySelector<HTMLInputElement>('#version')!;
+  const hint = form.element.querySelector<HTMLElement>('#version-hint')!;
+
+  assert.equal(version.min, '1');
+  assert.equal(version.max, '999');
+  assert.equal(version.getAttribute('aria-describedby'), 'version-hint');
+  assert.match(hint.textContent ?? '', /1.?999/);
+});
+
 test('the last remaining character class cannot be unchecked', () => {
   const form = createForm();
   const el = form.element;

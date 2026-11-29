@@ -167,17 +167,25 @@ export function validOutputBits(config: CharsetConfig, length: number): number {
   return count > 0 ? Math.log2(count) : 0;
 }
 
+/** The composition model below covers printable ASCII only (space through ~). */
+export function hasPrintableAsciiCompositionModel(passphrase: string): boolean {
+  return /^[\x20-\x7e]*$/.test(passphrase);
+}
+
 /**
- * Rough UPPER BOUND on the entropy of the master passphrase, using the classic
- * "pool size ^ length" model. This deliberately OVERSTATES real-world phrases:
- * a dictionary word like "password" scores ~38 bits here despite being crackable
- * in milliseconds. We surface it anyway because, for a deterministic deriver, the
- * passphrase is the security floor — and showing an honest upper bound makes the
- * cap visible. The effective strength is min(this, output-format ceiling).
+ * Rough UPPER BOUND for a printable-ASCII passphrase, using the classic
+ * "pool size ^ length" composition heuristic. Callers must check
+ * hasPrintableAsciiCompositionModel first; treating arbitrary Unicode as the
+ * 33-character ASCII punctuation class and counting UTF-16 code units is not
+ * a bound on the user's actual alphabet or source.
  */
 export function estimatePassphraseEntropyBits(passphrase: string): number {
   if (!passphrase) {
     return 0;
+  }
+
+  if (!hasPrintableAsciiCompositionModel(passphrase)) {
+    throw new Error('Passphrase is outside the printable-ASCII composition model.');
   }
 
   let pool = 0;

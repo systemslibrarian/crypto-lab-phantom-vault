@@ -117,6 +117,17 @@ test('empty passphrase hides the cap line and shows a prompt', () => {
   assert.match(text(cap.element, '#cap-caption'), /Type a master passphrase/i);
 });
 
+test('Unicode input withholds the printable-ASCII passphrase heuristic', () => {
+  const cap = createEntropyCap();
+  cap.update({ masterPassphrase: 'correct🔐horse', length: 20, charset: ALL });
+
+  assert.match(text(cap.element, '#cap-effective-name'), /format\/seed/i);
+  assert.match(text(cap.element, '#cap-caption'), /estimate withheld/i);
+  assert.match(text(cap.element, '#cap-caption'), /outside the printable-ASCII/i);
+  assert.match(text(cap.element, '#cap-verdict'), /no passphrase-strength band/i);
+  assert.doesNotMatch(text(cap.element, '#cap-caption'), /correct.*bits/i);
+});
+
 test('the weak preset cranks every knob yet stays weak by design', () => {
   assert.equal(WEAK_PRESET.length, 64);
   assert.deepEqual(WEAK_PRESET.charset, ALL);

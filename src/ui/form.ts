@@ -1,4 +1,5 @@
 import type { CharsetConfig, VaultInputs } from '../types/vault';
+import { MAX_VERSION, MIN_VERSION } from '../derive/version';
 
 export interface FormController {
   element: HTMLElement;
@@ -72,7 +73,8 @@ export function createForm(): FormController {
       <div class="field-inline-row">
         <label class="field field-inline">
           <span>Version</span>
-          <input type="number" id="version" min="1" max="999" value="1" />
+          <input type="number" id="version" min="${MIN_VERSION}" max="${MAX_VERSION}" value="${MIN_VERSION}" aria-describedby="version-hint" />
+          <small class="helper-text" id="version-hint">Whole number ${MIN_VERSION}–${MAX_VERSION}</small>
         </label>
         <label class="field field-inline">
           <span>Length</span>
@@ -94,7 +96,7 @@ export function createForm(): FormController {
 
     <div class="form-actions">
       <button type="button" id="derive-button" class="action-button">Derive Password</button>
-      <button type="button" id="proof-button" class="ghost-button">Run Proof</button>
+      <button type="button" id="proof-button" class="ghost-button">Run Comparison</button>
     </div>
   `;
 
@@ -239,7 +241,7 @@ export function createForm(): FormController {
     passphraseInput.value = '';
     serviceInput.value = '';
     usernameInput.value = '';
-    versionInput.value = '1';
+    versionInput.value = String(MIN_VERSION);
     lengthInput.value = '20';
     charsetInputs.lower.checked = true;
     charsetInputs.upper.checked = true;

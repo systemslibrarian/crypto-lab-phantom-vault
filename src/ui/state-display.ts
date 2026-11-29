@@ -38,8 +38,10 @@ export function createStateDisplay(): StateDisplay {
         <strong>K</strong> and <strong>V</strong> are the generator's evolving internal memory:
         <strong>K</strong> is the current HMAC key, <strong>V</strong> the running value it hashes.
         Each <code>Generate</code> call feeds them through HMAC to produce a fresh
-        <strong>K</strong>,<strong>V</strong> (per NIST SP 800-90A Rev.1) — old state is never
-        reused, so the byte stream is reproducible yet non-repeating. Watch them step forward:
+        <strong>K</strong>,<strong>V</strong> through the SP 800-90A Rev.1 HMAC_DRBG state
+        transition. This page's deterministic PBKDF2/context inputs are a teaching profile,
+        not a claim that NIST entropy-input and nonce requirements are satisfied. Within one
+        invocation the old state is not reused. Watch the state step forward:
       </p>
       <div id="ratchet" class="ratchet" aria-hidden="true"></div>
       <p class="helper-text ratchet-caption" id="ratchet-caption"></p>

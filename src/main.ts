@@ -2,8 +2,13 @@
 // the header comment in `tailwind.css` for why the two are separate files.
 import './tailwind.css';
 import './style.css';
-import { buildCharset, estimatePassphraseEntropyBits } from './crypto/charset';
+import {
+  buildCharset,
+  estimatePassphraseEntropyBits,
+  hasPrintableAsciiCompositionModel,
+} from './crypto/charset';
 import { derivePassword, type PipelineStep } from './derive/pipeline';
+import { isSupportedVersion, MAX_VERSION, MIN_VERSION } from './derive/version';
 import { createForm } from './ui/form';
 import { createOutput } from './ui/output';
 import { createProof } from './ui/proof';
@@ -42,9 +47,9 @@ app.innerHTML = `
         <span class="cl-hero-why-label">WHY IT MATTERS</span>
         <p class="cl-hero-why-text">
           No stored vault means no vault database to breach or sync — the risk moves to your
-          master passphrase and the device deriving from it. Bump the version to rotate a
-          leaked password, and context keeps each site independent — but effective strength
-          is capped by that passphrase.
+          master passphrase and the device deriving from it. Bump the version to request a
+          rotation and verify the observed output; finite password spaces can collide. Service
+          context domain-separates the derivation inputs but cannot make collisions impossible.
         </p>
       </aside>
     </header>
@@ -68,7 +73,7 @@ app.innerHTML = `
         <strong>A password manager that stores nothing.</strong> Instead of saving your
         passwords in a vault, Phantom Vault <em>re-derives</em> them on demand with
         cryptographic math. The same master passphrase plus a site's details always
-        reproduce the exact same strong password — so there is no database to breach,
+        reproduce the exact same password — so there is no database to breach,
         sync, or back up.
       </p>
       <div class="pipeline-flow" aria-label="Derivation pipeline: master passphrase, then PBKDF2, then HMAC-DRBG, then rejection sampling, then password">
@@ -84,8 +89,8 @@ app.innerHTML = `
       </div>
       <p class="lede-hint">
         <strong>Try it:</strong> derive a password, then bump the <strong>Version</strong>
-        and derive again. Same inputs reproduce it exactly; a new version rotates it —
-        all with nothing stored.
+        and derive again. Same inputs reproduce it exactly. A new version usually produces
+        a different observed password, but the finite output space means collisions remain possible.
       </p>
     </section>
 
@@ -138,8 +143,8 @@ app.innerHTML = `
         <li>Phantom Vault stores nothing. Passwords are derived by math on demand.</li>
         <li>Pipeline: passphrase -> PBKDF2 -> HMAC-DRBG -> rejection sampling -> password.</li>
         <li>PBKDF2 slows brute-force attempts with 600,000 SHA-256 iterations.</li>
-        <li>HMAC-DRBG follows NIST SP 800-90A Rev.1 §10.1.2 for auditable determinism.</li>
-        <li>Rotate by increasing version while preserving old version reproducibility.</li>
+        <li>The HMAC_DRBG state transition follows SP 800-90A Rev.1 §10.1.2; this teaching pipeline's deterministic PBKDF2 seed and public context bytes are not a claim of NIST RBG deployment conformance.</li>
+        <li>Request rotation by increasing version, then verify the observed password; finite outputs can collide.</li>
         <li>Effective strength is capped by your master passphrase: derivation cannot manufacture entropy a weak passphrase never had.</li>
         <li>Limitation: if master passphrase is compromised, all derived passwords are exposed.</li>
         <li>Sister project: corrupted-oracle (backdoored DRBG demonstration).</li>
@@ -367,8 +372,8 @@ async function runDerivation(forProof = false): Promise<void> {
     return;
   }
 
-  if (!Number.isInteger(inputs.version) || inputs.version < 1) {
-    form.setError('Version must be a whole number of at least 1.');
+  if (!isSupportedVersion(inputs.version)) {
+    form.setError(`Version must be a whole number from ${MIN_VERSION} through ${MAX_VERSION}.`);
     return;
   }
 
@@ -393,7 +398,9 @@ async function runDerivation(forProof = false): Promise<void> {
   try {
     const result = await derivePassword(inputs, setProgress);
     const charset = buildCharset(inputs.charset);
-    const passphraseEntropyBits = estimatePassphraseEntropyBits(inputs.masterPassphrase);
+    const passphraseEntropyBits = hasPrintableAsciiCompositionModel(inputs.masterPassphrase)
+      ? estimatePassphraseEntropyBits(inputs.masterPassphrase)
+      : null;
     output.setOutput(result.password, charset.length, inputs.length, passphraseEntropyBits);
     stateDisplay.setStates(result.drbgStates, result.bytesGenerated, result.rejectionCount);
     distribution.render(result.sampledBytes, charset.length);
@@ -440,7 +447,7 @@ async function runDerivation(forProof = false): Promise<void> {
 // Any user edit of a derivation input — passphrase, service, username,
 // version, length, charset — makes every on-screen result a claim about
 // inputs the page no longer holds: the password, its entropy breakdown, the
-// DRBG snapshots, the distribution observation, the proof table and the
+// DRBG snapshots, the distribution observation, the comparison table and the
 // "Complete" pipeline state were all computed from the previous values.
 // Retire them together. The Break-it panel is the one deliberate exception:
 // its armed credential is something an attacker already holds, its verdicts

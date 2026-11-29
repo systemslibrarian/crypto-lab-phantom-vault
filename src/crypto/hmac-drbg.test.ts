@@ -31,9 +31,10 @@ function toHex(bytes: Uint8Array): string {
  * NonceLen 128, PersonalizationStringLen 0, AdditionalInputLen 0,
  * ReturnedBitsLen 1024 (= 128 bytes).
  *
- * If this test fails, the DRBG does NOT conform to SP 800-90A Rev.1 §10.1.2 —
- * the spec citations in the source would be a lie. This is the load-bearing
- * correctness proof for the whole project.
+ * This pins the isolated HMAC_DRBG state transition for the vector's exact
+ * invocation. It does not validate the surrounding application's entropy,
+ * nonce, personalization or storage-salt choices, and is not a whole-project
+ * NIST deployment-conformance claim.
  */
 test('HMAC-DRBG matches the NIST SP 800-90A SHA-256 known-answer vector', async () => {
   const entropy = hexToBytes('ca851911349384bffe89de1cbdc46e6831e44d34a4fb935ee285dd14b71a7488');
