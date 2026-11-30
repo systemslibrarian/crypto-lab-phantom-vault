@@ -243,6 +243,7 @@ export function createOutput(): OutputController {
 
   function clear(): void {
     passwordInput.value = '';
+    liveRegion.textContent = '';
     entropyEffectiveName.textContent = 'Combined upper bound';
     entropyEffective.textContent = 'n/a';
     entropyCeiling.textContent = 'n/a';

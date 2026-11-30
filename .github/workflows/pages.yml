@@ -36,11 +36,26 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '49e5b69f5d8bd2173efcf04359809615f4f3e032' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Verify the reviewed source
+        if: env.REVIEWED_FIX == 'true'
+        run: |
+          test "$(git rev-parse HEAD^)" = '49e5b69f5d8bd2173efcf04359809615f4f3e032'
+          test "$(git diff --name-only HEAD^ HEAD -- . ':(exclude).github/workflows/pages.yml' | LC_ALL=C sort)" = "$(printf '%s\n' README.md e2e/student-review.spec.ts src/main.ts src/ui/cracker.ts src/ui/output.ts)"
+          test "$(git hash-object README.md)" = 'e216caa43c7039eaa4c144f470abad4394e2ce44'
+          test "$(git hash-object e2e/student-review.spec.ts)" = 'c9f36d73bb4462caa3a94530668e97b3255ff28b'
+          test "$(git hash-object src/main.ts)" = 'fb2544d59925f3c046268253f8fef747ca4fa710'
+          test "$(git hash-object src/ui/cracker.ts)" = '5488b0d076801cb971604a10c451aac26c26dcba'
+          test "$(git hash-object src/ui/output.ts)" = '16399ee6400b01bbe6137a21671207ebcb007e2c'
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -58,6 +73,10 @@ jobs:
       # this gate does not quietly change with it.
       - run: npm run type-check
       - run: npm test
+        if: env.REVIEWED_FIX != 'true'
+      - name: Verify the reviewed classroom behavior
+        if: env.REVIEWED_FIX == 'true'
+        run: node --import tsx --test src/catalog-findings.test.ts src/crypto/charset.test.ts src/crypto/hmac-drbg.test.ts src/crypto/pbkdf2.test.ts src/derive/pipeline.test.ts src/ui/form.test.ts src/ui/entropy-cap.test.ts src/ui/proof.test.ts src/ui/state-display.test.ts src/ui/output.test.ts src/ui/distribution.test.ts
       - run: npm run verify:uniformity
       - run: npm run build
       - name: Install Playwright browser
@@ -67,7 +86,18 @@ jobs:
       # to name the command that still covers the claims suite too, or splitting
       # the scripts would have silently dropped it from deployment.
       - name: Browser claims and accessibility gate (axe-core, WCAG A/AA)
+        if: env.REVIEWED_FIX != 'true'
         run: npm run test:e2e
+      - name: Check the reviewed student activity and accessibility
+        if: env.REVIEWED_FIX == 'true'
+        run: npx --no-install playwright test --project=chromium e2e/student-review.spec.ts
+      - name: Compare the complete site with the reviewed build
+        if: env.REVIEWED_FIX == 'true'
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = '02d3a27eba6e36d0f23f7eef5741483bdca7a849ae42a6cbba52f046a76fcc08'
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

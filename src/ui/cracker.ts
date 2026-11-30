@@ -77,15 +77,11 @@ export function createCracker(): CrackerController {
     </p>
     <p class="helper-text crack-scale">
       <strong>Scale note.</strong> This is a toy search: ${DEFAULT_WORDLIST.length} candidates by
-      default, run one at a time in a single browser tab. Real offline cracking uses dictionaries of
-      billions of entries ordered by how often people pick them, mutation rules on top of those, and
-      GPUs running thousands of candidates in parallel. Everything below is computed for real at
-      that toy scale — treat the guess rate it reports as a floor on an attacker's speed, never an
-      estimate of it.
+      default. The reported rate measures this tab and configuration only.
     </p>
     <p class="helper-text" id="crack-armed" aria-live="polite">Derive a password first — the attack needs a stolen credential to work against.</p>
 
-    <label class="crack-label" for="crack-wordlist">Attacker's wordlist (one candidate per line, trimmed of surrounding whitespace — add your own passphrase and watch it fall)</label>
+    <label class="crack-label" for="crack-wordlist">Attacker's wordlist (one candidate per line, trimmed of surrounding whitespace — use fictional candidates only)</label>
     <textarea id="crack-wordlist" class="crack-wordlist" rows="6" spellcheck="false">${escapeHtml(DEFAULT_WORDLIST.join('\n'))}</textarea>
 
     <button type="button" class="action-button" id="crack-run" disabled aria-disabled="true">Run the attack</button>
@@ -141,9 +137,8 @@ export function createCracker(): CrackerController {
       `derivations in <strong>${outcome.elapsedMs} ms</strong> — ` +
       `<strong>${rate.toFixed(2)} guesses/second</strong>. That rate is what ${ITERATIONS} PBKDF2 ` +
       `iterations buys: at it, exhausting a 40-bit passphrase would take ${exhaustionTime(40, rate)}, ` +
-      `and a 60-bit one ${exhaustionTime(60, rate)}. A browser tab is the slowest attacker there is; ` +
-      `dedicated hardware runs this same search far faster, so treat these as a floor on the ` +
-      `attacker's speed rather than an estimate of it.</p>`;
+      `and a 60-bit one ${exhaustionTime(60, rate)}. Those are extrapolations at this tab's measured rate.` +
+      `</p>`;
 
     if (outcome.inconclusive) {
       // The list ran out, but candidates the pipeline refused were never

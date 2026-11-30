@@ -1,0 +1,31 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test('classroom boundaries and current evidence', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  await expect(page.locator('#intro-panel')).toContainText('Use fictional credentials in this lab');
+  await expect(page.locator('.crack-scale')).toContainText('measures this tab and configuration only');
+  await page.locator('#master-passphrase').fill('Classroom-é📚');
+  await page.locator('#service').fill('example.com');
+  await page.locator('#username').fill('reader');
+  await expect(page.locator('#cap-caption')).toContainText('outside the printable-ASCII composition heuristic');
+  await page.locator('#version').fill('1000');
+  await page.locator('#derive-button').click();
+  await expect(page.locator('#form-error')).toContainText('1 through 999');
+  await page.locator('#version').fill('999');
+  await page.locator('#proof-button').click();
+  await expect(page.locator('#proof-result')).toContainText('maximum supported version');
+  await expect(page.locator('#proof-run3')).toHaveText('not run');
+  const first = await page.locator('#proof-run1').innerText();
+  expect(first).toHaveLength(20);
+  await expect(page.locator('#proof-run2')).toHaveText(first);
+  await expect(page.locator('#output-live')).toContainText('Password derived');
+  await page.locator('#service').fill('changed.example');
+  await expect(page.locator('#proof-run1')).toHaveText('—');
+  await expect(page.locator('#password-value')).toHaveValue('');
+  await expect(page.locator('#output-live')).toBeEmpty();
+  const scan = await new AxeBuilder({ page }).include('#intro-panel')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

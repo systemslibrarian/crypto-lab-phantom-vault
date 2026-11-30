@@ -70,11 +70,10 @@ app.innerHTML = `
 
     <section class="panel lede" id="intro-panel">
       <p class="lede-text">
-        <strong>A password manager that stores nothing.</strong> Instead of saving your
-        passwords in a vault, Phantom Vault <em>re-derives</em> them on demand with
-        cryptographic math. The same master passphrase plus a site's details always
-        reproduce the exact same password — so there is no database to breach,
-        sync, or back up.
+        <strong>Use fictional credentials in this lab.</strong> Phantom Vault
+        demonstrates how a deterministic derivation can reproduce a password without
+        storing a vault database. Real credentials still depend on the secrecy of
+        the passphrase and the security of the device.
       </p>
       <div class="pipeline-flow" aria-label="Derivation pipeline: master passphrase, then PBKDF2, then HMAC-DRBG, then rejection sampling, then password">
         <span class="flow-node flow-in">Master passphrase + site + version</span>
@@ -97,9 +96,9 @@ app.innerHTML = `
     <section class="panel" id="how-to-panel">
       <h2 class="panel-title">How to use</h2>
       <ol class="how-steps">
-        <li><span class="num">1</span><span>Type a <strong>master passphrase</strong> you can remember — it's the only secret.</span></li>
-        <li><span class="num">2</span><span>Enter the <strong>service</strong> and <strong>username</strong> (e.g. github.com, you@example.com).</span></li>
-        <li><span class="num">3</span><span>Click <strong>Derive Password</strong>. The pipeline below runs and your password appears — nothing is stored.</span></li>
+        <li><span class="num">1</span><span>Enter a <strong>fictional master passphrase</strong> you use only for this exercise.</span></li>
+        <li><span class="num">2</span><span>Enter the <strong>service</strong> and <strong>username</strong> (e.g. example.com, reader).</span></li>
+        <li><span class="num">3</span><span>Click <strong>Derive Password</strong>. The pipeline below derives and displays a classroom password.</span></li>
       </ol>
     </section>
 
@@ -234,12 +233,12 @@ const STEPS: StepInfo[] = [
   {
     key: 'mapping',
     label: 'Rejection sampling',
-    plain: 'Maps those bytes onto your character set evenly, with no bias toward any character.',
+    plain: 'Removes bias from the byte-to-character mapping when the input bytes are uniform.',
   },
   {
     key: 'complete',
     label: 'Password ready',
-    plain: 'Same inputs always rebuild the same password — so nothing ever needs to be stored.',
+    plain: 'The same complete inputs reproduce the same classroom password.',
   },
 ];
 
