@@ -19,17 +19,17 @@
     "test:publish-request": "node --test tests/publish-request.node.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/jsdom": "^30.0.0",
-    "@types/node": "^26.6.6",
-    "autoprefixer": "^10.7.0",
+    "@types/node": "^26.6.11",
+    "autoprefixer": "^10.7.1",
     "jsdom": "^30.1.3",
-    "postcss": "^8.5.33",
+    "postcss": "^8.5.34",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
-    "vite": "^8.3.8"
+    "vite": "^8.4.0"
   }
 }
