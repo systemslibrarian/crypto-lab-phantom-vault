@@ -173,11 +173,9 @@ export function hasPrintableAsciiCompositionModel(passphrase: string): boolean {
 }
 
 /**
- * Rough UPPER BOUND for a printable-ASCII passphrase, using the classic
- * "pool size ^ length" composition heuristic. Callers must check
- * hasPrintableAsciiCompositionModel first; treating arbitrary Unicode as the
- * 33-character ASCII punctuation class and counting UTF-16 code units is not
- * a bound on the user's actual alphabet or source.
+ * Printable-ASCII composition score under independent uniform selection from
+ * the classes seen in the phrase. A phrase alone does not identify its source
+ * distribution. Callers must check hasPrintableAsciiCompositionModel first.
  */
 export function estimatePassphraseEntropyBits(passphrase: string): number {
   if (!passphrase) {

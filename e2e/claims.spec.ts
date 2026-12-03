@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const STRONG = 'zq7-tessellate-marmoset-9x';
@@ -210,25 +211,10 @@ test('the strength readout never certifies a passphrase the Break-it panel recov
     timeout: 60_000,
   });
 
-  // The claim: whatever band this lands in, it is stated as a ceiling unless it
-  // is the one band a ceiling can prove — "Weak".
-  const label = (await page.locator('#strength-label').innerText()).trim();
-  const effective = Number(
-    (await page.locator('#entropy-effective').innerText()).replace(' bits', '').trim(),
-  );
-  expect(effective, 'the readout produced a number').toBeGreaterThan(0);
-  if (effective < 40) {
-    expect(label).toBe('Strength: Weak');
-  } else {
-    expect(label, `${effective} bits printed as a verdict: ${label}`).toMatch(
-      /^Strength: at most /,
-    );
-    const valueText = await page.locator('#strength-track').getAttribute('aria-valuetext');
-    expect(valueText ?? '').toMatch(/^at most /);
-  }
-  // The preset exists to land above the Weak band — if it stopped doing so this
-  // test would be asserting nothing, so require it.
-  expect(effective, 'the weak preset still scores above the Weak band').toBeGreaterThanOrEqual(40);
+  await expect(page.locator('#entropy-passphrase')).toHaveText('56.9 bits');
+  await expect(page.locator('#entropy-effective')).toHaveText('256.0 bits');
+  await expect(page.locator('#entropy-note')).toContainText('Actual entropy is not measured');
+  await expect(page.locator('#strength-label')).toHaveCount(0);
 
   // ...and now the other exhibit, on the same page, with the same passphrase.
   await page.click('#crack-run');
@@ -256,6 +242,8 @@ test('no live panel keeps describing the passphrase after the field is cleared',
   // Before deriving: the panel is describing a passphrase that is really there.
   await expect(page.locator('#cap-caption')).toContainText('Printable-ASCII composition heuristic');
   expect((await page.locator('#cap-verdict').innerText()).length).toBeGreaterThan(0);
+  const marker = await page.locator('#cap-line').evaluate((el) => el.style.left);
+  expect(marker).not.toBe('');
 
   await page.click('#derive-button');
   await expect(page.locator('#pipeline-status')).toHaveAttribute('data-state', 'done', {
@@ -271,9 +259,9 @@ test('no live panel keeps describing the passphrase after the field is cleared',
     'no verdict about a passphrase the page does not hold',
   ).toBe('');
   expect(
-    await page.locator('#cap-line').evaluate((el) => (el as HTMLElement).style.opacity),
-    'the dashed cap line is not left marking a wiped passphrase',
-  ).toBe('0');
+    await page.locator('#cap-line').evaluate((el) => (el as HTMLElement).style.left),
+    'the marker still represents the fixed seed width',
+  ).toBe(marker);
 
   // The derivation's own numbers stay, because they are scoped to the run that
   // produced them — this is the panel that legitimately outlives the field.
@@ -304,7 +292,7 @@ test('editing a derivation input retires every result it produced', async ({ pag
 
   await expect(page.locator('#password-value')).toHaveValue('');
   await expect(page.locator('#copy-status')).toContainText('Inputs changed');
-  await expect(page.locator('#strength-label')).toHaveText('Strength: n/a');
+  await expect(page.locator('#entropy-effective')).toHaveText('n/a');
   await expect(page.locator('#state-list .state-item')).toHaveCount(0);
   await expect(page.locator('.dist-summary')).toHaveCount(0);
   await expect(page.locator('#pipeline-status')).toHaveAttribute('data-state', 'ready');
@@ -337,7 +325,7 @@ test('version bounds are shared and Unicode input does not receive an ASCII stre
   });
 
   await expect(page.locator('#entropy-passphrase')).toContainText('not shown');
-  await expect(page.locator('#strength-label')).toHaveText('Strength: not estimated');
+  await expect(page.locator('#entropy-effective')).toHaveText('129.5 bits');
   await expect(page.locator('#entropy-note')).toContainText('outside the printable-ASCII');
 });
 
@@ -382,3 +370,34 @@ test('an in-flight attack is discarded when a new derivation re-arms the panel',
   );
   await expect(page.locator('[data-crack-recovered]')).toHaveText('password123');
 });
+
+for (const width of [390, 1200]) {
+  test(`the composition score cannot change the format and seed ceilings at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('.');
+    await page.fill('#master-passphrase', 'abcdefgh');
+    await expect(page.locator('#cap-caption')).toContainText('38 bits');
+    await expect(page.locator('#cap-effective-value')).toHaveText('130 bits');
+
+    await page.fill('#master-passphrase', 'ABCdef90');
+    await expect(page.locator('#cap-caption')).toContainText('48 bits');
+    await expect(page.locator('#cap-effective-value')).toHaveText('130 bits');
+
+    await page.fill('#length', '64');
+    await expect(page.locator('#cap-ceiling-value')).toHaveText('414 bits');
+    await expect(page.locator('#cap-effective-value')).toHaveText('256 bits');
+    await page.fill('#service', 'classroom.example');
+    await page.fill('#username', 'student');
+    await page.click('#derive-button');
+    await expect(page.locator('#pipeline-status')).toHaveAttribute('data-state', 'done');
+    await expect(page.locator('#entropy-passphrase')).toHaveText('47.6 bits');
+    await expect(page.locator('#entropy-effective')).toHaveText('256.0 bits');
+    await expect(page.locator('#output-live')).toContainText('Actual passphrase entropy is unknown');
+    const results = await new AxeBuilder({ page })
+      .include('#mount-entropy-cap')
+      .include('.entropy-wrap')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });
+}

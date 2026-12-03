@@ -408,8 +408,7 @@ summary:focus-visible {
   min-height: 1.2rem;
 }
 
-.progress-track,
-.strength-track {
+.progress-track {
   margin: 0.5rem 0;
   height: 12px;
   border-radius: 99px;
@@ -417,8 +416,7 @@ summary:focus-visible {
   border: 1px solid var(--border);
 }
 
-.progress-bar,
-.strength-bar {
+.progress-bar {
   height: 100%;
   width: 0;
   border-radius: 99px;
@@ -426,10 +424,6 @@ summary:focus-visible {
 
 .progress-bar {
   background: linear-gradient(90deg, var(--panel-soft), var(--accent));
-}
-
-.strength-bar {
-  background: linear-gradient(90deg, var(--accent) 0%, var(--amber) 60%, var(--danger) 100%);
 }
 
 .how-steps {
@@ -680,8 +674,7 @@ summary {
   background: linear-gradient(90deg, var(--amber) 0%, var(--danger) 100%);
 }
 
-/* The dashed cap line sits above the track and marks passphrase entropy. It is
-   inside .cap-track (overflow:hidden) but rendered tall enough to read. */
+/* The dashed line marks the fixed seed width on both tracks. */
 .cap-line {
   position: absolute;
   top: -2px;

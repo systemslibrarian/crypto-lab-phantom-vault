@@ -189,7 +189,7 @@ setupThemeToggle(themeToggle);
 
 // Live entropy-cap exhibit: recompute the two bars from the current form inputs
 // on every edit, so the learner watches the ceiling climb while effective
-// entropy stays pinned by the passphrase — without needing to derive.
+// the model score and the output ceilings can be compared before deriving.
 function refreshEntropyCap(): void {
   const inputs = form.getInputs();
   entropyCap.update({
@@ -383,7 +383,7 @@ async function runDerivation(forProof = false): Promise<void> {
 
   const enabledClasses = [inputs.charset.lowercase, inputs.charset.uppercase, inputs.charset.digits, inputs.charset.symbols].filter(Boolean).length;
   if (enabledClasses === 1) {
-    form.setWarning('Only one character class selected — entropy is significantly reduced.');
+    form.setWarning('Only one character class selected. This limits the output alphabet.');
   } else if (!inputs.service || !inputs.username) {
     form.setWarning('Service or username is blank. This is allowed, but reduces context separation.');
   }

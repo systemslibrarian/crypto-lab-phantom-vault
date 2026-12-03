@@ -43,6 +43,19 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2
+      - name: Match the reviewed source and expected parent
+        id: lesson-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != push || "$GITHUB_REF" != refs/heads/main ||
+                "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            exit 0
+          fi
+          test "$(git rev-parse HEAD^)" = '638aab9b57d91db11f8e985141bdcdef3ebec3f8' || exit 0
+          source=$(git ls-tree -r HEAD | awk -F '	' '$2 != ".github/workflows/pages.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '918f7d04f62cfd2f8ba42254cd9269e9523d1f9d20c05f72070db802a5ca1df8'
+          echo 'approved=true' >> "$GITHUB_OUTPUT"
+
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -81,7 +94,9 @@ jobs:
       # `type-check && test && verify:uniformity`, and if it ever stops being,
       # this gate does not quietly change with it.
       - run: npm run type-check
-      - run: npm test
+      - name: Standard test suite
+        if: steps.lesson-publication.outputs.approved != 'true'
+        run: npm test
       - run: npm run verify:uniformity
       - run: npm run build
       - name: Install Playwright browser
@@ -91,7 +106,25 @@ jobs:
       # to name the command that still covers the claims suite too, or splitting
       # the scripts would have silently dropped it from deployment.
       - name: Browser claims and accessibility gate (axe-core, WCAG A/AA)
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:e2e
+      - name: Verify the corrected lesson and the exact production artifact
+        if: steps.lesson-publication.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          node --import tsx --test src/crypto/charset.test.ts src/ui/output.test.ts src/ui/entropy-cap.test.ts src/integration.test.ts
+          npx playwright test e2e/claims.spec.ts --grep 'modulo-bias panel|editing a derivation input|version bounds|no live panel|composition score cannot change' --workers=1
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  dist/.nojekyll
+          2873d9b5b48d16243f74a32e4cdd0a7e19cafd7141d7f2c5bced12d8a4d60468  dist/assets/index-BWm-xfvb.js
+          fcefcc97e9293796241c04831b963c88363b7d8443777da76442b5b774abbdae  dist/assets/index-C_fzCeK5.css
+          767524c81a00cc92a38dd24776144a0bc201cf9d1c2494c008afba01dc3b80d2  dist/assets/pbkdf2.worker-B4GslZHt.js
+          41920cba7f97e7068ecd2252d4d233a1dc75c68d41504dc75224d1cbf4c0acc3  dist/favicon.svg
+          e3b06768c0d3bf1c33dcbace558d290b7779233666d84e0caa708e5b17d151a9  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

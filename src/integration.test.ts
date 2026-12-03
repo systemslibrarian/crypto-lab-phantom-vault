@@ -42,8 +42,7 @@ test('form inputs flow through the pipeline and populate the output + state pane
   assert.equal(field?.value, result.password);
   assert.equal(result.password.length, 24);
 
-  // Effective entropy is the min of passphrase and format ceiling, and a real
-  // number was rendered (not "n/a").
+  // The displayed ceiling uses the output alphabet and seed width.
   assert.match(
     output.element.querySelector('#entropy-effective')?.textContent ?? '',
     /^\d+\.\d bits$/,
