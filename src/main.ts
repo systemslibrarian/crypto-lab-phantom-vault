@@ -359,6 +359,9 @@ function setProgress(step: PipelineStep, pct: number): void {
 }
 
 async function runDerivation(forProof = false): Promise<void> {
+  // An explicit retry replaces the displayed derivation, even when the
+  // previous run already erased the passphrase and validation stops here.
+  retireResults();
   form.setError('');
   form.setWarning('');
   output.setStatus('');
@@ -434,7 +437,9 @@ async function runDerivation(forProof = false): Promise<void> {
     form.setError(message);
     hasResults = false;
     output.clear();
+    stateDisplay.clear();
     distribution.clear();
+    proof.reset();
     setPipelineState('error');
     progressText.textContent = message;
   } finally {
