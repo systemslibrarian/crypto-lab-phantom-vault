@@ -11,6 +11,8 @@ export interface EntropyCapController {
   element: HTMLElement;
   /** Recompute both bars from the current form inputs (call on every edit). */
   update: (inputs: Pick<VaultInputs, 'masterPassphrase' | 'length' | 'charset'>) => void;
+  /** Freeze the preset with the other inputs during a derivation. */
+  setBusy: (busy: boolean) => void;
   /** Register the click handler for the "Try a weak passphrase" preset button. */
   onWeakPreset: (handler: () => void) => void;
 }
@@ -133,7 +135,7 @@ export function createEntropyCap(): EntropyCapController {
       const passphraseBits = estimatePassphraseEntropyBits(inputs.masterPassphrase);
       caption.textContent = `Printable-ASCII composition heuristic: ${passphraseBits.toFixed(0)} bits. The dashed line marks the fixed seed ceiling. Actual entropy is not measured.`;
     } else {
-      caption.textContent = 'Passphrase estimate withheld: this input is outside the printable-ASCII composition model. The dashed line marks the fixed seed ceiling.';
+      caption.textContent = 'Passphrase estimate withheld: this input is outside the printable-ASCII composition heuristic. The dashed line marks the fixed seed ceiling.';
     }
     verdict.textContent = PBKDF2_SEED_BITS < ceilingBits
       ? `The ${PBKDF2_SEED_BITS}-bit seed restricts reachable output support even when the alphabet and length allow more strings.`
@@ -147,6 +149,7 @@ export function createEntropyCap(): EntropyCapController {
   return {
     element: wrapper,
     update,
+    setBusy: (busy) => { weakButton.disabled = busy; },
     onWeakPreset,
   };
 }

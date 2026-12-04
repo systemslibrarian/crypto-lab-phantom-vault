@@ -15,7 +15,7 @@ export interface SeedDerivationResult {
 
 /**
  * Derives 32 bytes of seed material from master passphrase + site context.
- * Per NIST SP 800-132 §5.3.
+ * Uses PBKDF2 as defined in RFC 8018 §5.2 with the lab’s deterministic context salt.
  */
 export async function deriveSeeds(inputs: VaultInputs): Promise<Uint8Array> {
   const saltString = `${inputs.service}\0${inputs.username}\0${inputs.version}`;

@@ -141,7 +141,7 @@ app.innerHTML = `
         <li>Traditional password managers store secrets. Storage can be breached.</li>
         <li>Phantom Vault stores nothing. Passwords are derived by math on demand.</li>
         <li>Pipeline: passphrase -> PBKDF2 -> HMAC-DRBG -> rejection sampling -> password.</li>
-        <li>PBKDF2 slows brute-force attempts with 600,000 SHA-256 iterations.</li>
+        <li>PBKDF2 uses the passphrase as the HMAC-SHA-256 key. It combines 600,000 chained HMAC outputs into the 32-byte seed.</li>
         <li>The HMAC_DRBG state transition follows SP 800-90A Rev.1 §10.1.2; this teaching pipeline's deterministic PBKDF2 seed and public context bytes are not a claim of NIST RBG deployment conformance.</li>
         <li>Request rotation by increasing version, then verify the observed password; finite outputs can collide.</li>
         <li>Effective strength is capped by your master passphrase: derivation cannot manufacture entropy a weak passphrase never had.</li>
@@ -217,13 +217,13 @@ interface StepInfo {
 const STEPS: StepInfo[] = [
   {
     key: 'stretching',
-    label: 'PBKDF2 key stretch (600,000 SHA-256 iterations)',
-    plain: 'Hashes your passphrase 600,000 times so each guess an attacker makes is slow and costly.',
+    label: 'PBKDF2 key stretch (600,000 HMAC-SHA-256 iterations)',
+    plain: 'Uses your passphrase as a key and combines the 600,000 successive HMAC results into a seed.',
   },
   {
     key: 'instantiating',
     label: 'HMAC-DRBG instantiate (SP 800-90A Rev.1 §10.1.2.3)',
-    plain: 'Seeds a deterministic random-byte generator from that hash.',
+    plain: 'Starts a deterministic random-byte generator from the derived seed and public context.',
   },
   {
     key: 'generating',
@@ -389,6 +389,7 @@ async function runDerivation(forProof = false): Promise<void> {
   }
 
   form.setBusy(true);
+  entropyCap.setBusy(true);
   proof.setBusy(true);
   cracker.setBusy(true);
   setPipelineState('running');
@@ -438,6 +439,7 @@ async function runDerivation(forProof = false): Promise<void> {
     progressText.textContent = message;
   } finally {
     form.setBusy(false);
+    entropyCap.setBusy(false);
     proof.setBusy(false);
     cracker.setBusy(false);
   }

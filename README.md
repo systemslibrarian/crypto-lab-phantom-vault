@@ -19,7 +19,7 @@ Phantom Vault is a stateless password derivation demo that combines PBKDF2-SHA-2
 
 The demo derives passwords in-browser from a master passphrase plus service context and selected charset rules. You can tune service, username, version, output length, and character class toggles (`lowercase`, `uppercase`, `digits`, `symbols`), then run derivation and inspect pipeline/comparison output. The demo does not encrypt/decrypt stored payloads; it only derives deterministic passwords.
 
-The printable-ASCII composition score uses `length × log₂(apparent character pool)` under independent, uniform selection from the classes seen in the phrase. Actual entropy depends on how the passphrase was chosen. For non-ASCII input, the score is withheld. With public context fixed, a 256-bit seed gives at most 2^256 reachable outputs. The alphabet and length give a second upper bound, which required character classes can tighten.
+The printable-ASCII composition heuristic uses `length × log₂(apparent character pool)` under independent, uniform selection from the classes seen in the phrase. Actual entropy depends on how the passphrase was chosen. Non-ASCII input suppresses the composition term. With public context fixed, a 256-bit seed gives at most 2^256 reachable outputs. The alphabet and length give a second upper bound, which required character classes can tighten.
 
 ## Exhibits
 
