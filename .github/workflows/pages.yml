@@ -81,24 +81,7 @@ jobs:
       # `type-check && test && verify:uniformity`, and if it ever stops being,
       # this gate does not quietly change with it.
       - run: npm run type-check
-      - name: Match the reviewed lesson release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '8d00c66b799b5997867ab4d3e7406634360ea3b3' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/pages.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'e2d398a630a92a30aded3770bd5c8ff2dad1d7ddd312ac7cf3d7546a8e03cb68'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Run the standard test suite
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: npm test
-      - name: Check derivation vectors and classroom output boundaries
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          node --import tsx --test src/crypto/pbkdf2.test.ts src/crypto/hmac-drbg.test.ts src/crypto/charset.test.ts src/derive/pipeline.test.ts src/ui/entropy-cap.test.ts src/ui/proof.test.ts src/catalog-findings.test.ts
+      - run: npm test
       - run: npm run verify:uniformity
       - run: npm run build
       - name: Install Playwright browser
@@ -108,23 +91,7 @@ jobs:
       # to name the command that still covers the claims suite too, or splitting
       # the scripts would have silently dropped it from deployment.
       - name: Browser claims and accessibility gate (axe-core, WCAG A/AA)
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:e2e
-      - name: Verify normal classroom paths, accessibility, and production bytes
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npx --no-install playwright test --workers=2 e2e/student-review.spec.ts e2e/claims.spec.ts --grep 'classroom boundaries|preset waits|version bounds|score cannot change|exact byte-domain|editing a derivation input'
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  dist/.nojekyll
-          fcefcc97e9293796241c04831b963c88363b7d8443777da76442b5b774abbdae  dist/assets/index-C_fzCeK5.css
-          cf0679a985322d9c2950ab197a3649a8c07e1c63ae8ca396e2eef333a0f4f56a  dist/assets/index-DCweh7Yu.js
-          767524c81a00cc92a38dd24776144a0bc201cf9d1c2494c008afba01dc3b80d2  dist/assets/pbkdf2.worker-B4GslZHt.js
-          41920cba7f97e7068ecd2252d4d233a1dc75c68d41504dc75224d1cbf4c0acc3  dist/favicon.svg
-          91ef2f03cb3e4b752455673ae86e79667673c8381ff7e40cd373ecaea755bc98  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
