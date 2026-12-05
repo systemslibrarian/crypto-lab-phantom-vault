@@ -81,3 +81,42 @@ test('weak-passphrase preset waits for the derivation and retires older evidence
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('the capacity chart only describes lengths the derivation accepts', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  const length = page.locator('#length');
+  const ceiling = page.locator('#cap-ceiling-value');
+  const support = page.locator('#cap-effective-value');
+
+  await expect(ceiling).toHaveText('130 bits');
+  for (const value of ['20.5', '65', '']) {
+    await length.fill(value);
+    await expect.soft(ceiling).toHaveText('Unavailable', { timeout: 700 });
+    await expect.soft(support).toHaveText('Unavailable', { timeout: 700 });
+    await expect.soft(page.locator('#cap-verdict')).toContainText('Enter a whole-number length from 8 to 64.', { timeout: 700 });
+  }
+
+  const scan = await new AxeBuilder({ page }).include('#mount-entropy-cap')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+  await length.fill('64');
+  await expect(ceiling).toHaveText('414 bits');
+  await expect(support).toHaveText('256 bits');
+});
+
+test('digit-only output distinguishes exact byte counts from the generated sample', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('#master-passphrase').fill('fictional classroom digits');
+  await page.locator('#service').fill('library.example');
+  await page.locator('#username').fill('reader');
+  await page.locator('#charset-lower').uncheck();
+  await page.locator('#charset-upper').uncheck();
+  await page.locator('#charset-symbols').uncheck();
+  await page.locator('#derive-button').click();
+  await expect(page.locator('#password-value')).toHaveValue(/^\d{20}$/);
+  await expect(page.locator('.dist-cap-flat')).toContainText('equal mapping counts');
+  await expect(page.locator('.dist-note').last()).toContainText('25 of 250');
+  await expect(page.locator('.dist-summary')).toContainText('6 low positions');
+  await expect(page.locator('.dist-summary')).toContainText('Run observation (not a statistical proof)');
+});

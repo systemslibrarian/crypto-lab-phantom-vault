@@ -5,6 +5,7 @@ import {
   hasPrintableAsciiCompositionModel,
 } from '../crypto/charset';
 import type { CharsetConfig, VaultInputs } from '../types/vault';
+import { isSupportedLength, MAX_LENGTH, MIN_LENGTH } from '../derive/length';
 import { PBKDF2_SEED_BITS } from '../crypto/seed-size';
 
 export interface EntropyCapController {
@@ -25,7 +26,7 @@ export const WEAK_PRESET = {
 };
 
 // 64 characters from a printable ASCII alphabet fit on this shared scale.
-const AXIS_MAX_BITS = 64 * Math.log2(95);
+const AXIS_MAX_BITS = MAX_LENGTH * Math.log2(95);
 
 function requireNode<T extends Element>(parent: ParentNode, selector: string): T {
   const node = parent.querySelector<T>(selector);
@@ -110,14 +111,14 @@ export function createEntropyCap(): EntropyCapController {
     inputs: Pick<VaultInputs, 'masterPassphrase' | 'length' | 'charset'>,
   ): void {
     const size = charsetSize(inputs.charset);
-    const length = Number.isFinite(inputs.length) ? inputs.length : 0;
-    const ceilingBits = estimateEntropyBits(size, length);
+    const validLength = isSupportedLength(inputs.length);
+    const ceilingBits = validLength ? estimateEntropyBits(size, inputs.length) : 0;
     const effectiveBits = Math.min(ceilingBits, PBKDF2_SEED_BITS);
 
     ceilingBar.style.width = `${pct(ceilingBits)}%`;
     effectiveBar.style.width = `${pct(effectiveBits)}%`;
-    ceilingValue.textContent = `${ceilingBits.toFixed(0)} bits`;
-    effectiveValue.textContent = `${effectiveBits.toFixed(0)} bits`;
+    ceilingValue.textContent = validLength ? `${ceilingBits.toFixed(0)} bits` : 'Unavailable';
+    effectiveValue.textContent = validLength ? `${effectiveBits.toFixed(0)} bits` : 'Unavailable';
 
     const linePct = `${pct(PBKDF2_SEED_BITS)}%`;
     line1.style.left = linePct;
@@ -127,15 +128,19 @@ export function createEntropyCap(): EntropyCapController {
     const hasPassphrase = inputs.masterPassphrase.length > 0;
     if (!hasPassphrase) {
       caption.textContent = 'Type a master passphrase above to see the composition score.';
-      verdict.textContent = '';
-      return;
-    }
-
-    if (hasPrintableAsciiCompositionModel(inputs.masterPassphrase)) {
+    } else if (hasPrintableAsciiCompositionModel(inputs.masterPassphrase)) {
       const passphraseBits = estimatePassphraseEntropyBits(inputs.masterPassphrase);
       caption.textContent = `Printable-ASCII composition heuristic: ${passphraseBits.toFixed(0)} bits. The dashed line marks the fixed seed ceiling. Actual entropy is not measured.`;
     } else {
       caption.textContent = 'Passphrase estimate withheld: this input is outside the printable-ASCII composition heuristic. The dashed line marks the fixed seed ceiling.';
+    }
+    if (!validLength) {
+      verdict.textContent = `Enter a whole-number length from ${MIN_LENGTH} to ${MAX_LENGTH}.`;
+      return;
+    }
+    if (!hasPassphrase) {
+      verdict.textContent = '';
+      return;
     }
     verdict.textContent = PBKDF2_SEED_BITS < ceilingBits
       ? `The ${PBKDF2_SEED_BITS}-bit seed restricts reachable output support even when the alphabet and length allow more strings.`

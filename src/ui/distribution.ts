@@ -72,7 +72,8 @@ export function createDistribution(): DistributionController {
       character position they land on. Their shape is exact rather than an inference
       from this run's small random sample. The naive <code>byte % N</code> map (left) favours
       low positions whenever 256 does not divide evenly by <em>N</em>. Rejection sampling
-      (right) discards the uneven tail, giving every position the same number of inputs.
+      (right) discards the uneven tail. With uniform input bytes, every accepted character position is equally
+      likely. This comparison concerns individual byte mappings.
     </p>
 
     <div class="dist-grid" id="dist-grid">
@@ -114,7 +115,7 @@ export function createDistribution(): DistributionController {
         </p>
       </figure>
       <figure class="dist-cell">
-        <figcaption class="dist-cap dist-cap-flat">Rejection sampling — uniform</figcaption>
+        <figcaption class="dist-cap dist-cap-flat">Rejection sampling — equal mapping counts</figcaption>
         ${buildChart(rejection, max, new Set())}
         <p class="dist-note">
           Reject byte values ${threshold}–255 (${rejected} values). Each position then

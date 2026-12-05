@@ -1,4 +1,5 @@
 import type { CharsetConfig, VaultInputs } from '../types/vault';
+import { MAX_LENGTH, MIN_LENGTH } from '../derive/length';
 import { MAX_VERSION, MIN_VERSION } from '../derive/version';
 
 export interface FormController {
@@ -78,7 +79,7 @@ export function createForm(): FormController {
         </label>
         <label class="field field-inline">
           <span>Length</span>
-          <input type="number" id="length" min="8" max="64" value="20" />
+          <input type="number" id="length" min="${MIN_LENGTH}" max="${MAX_LENGTH}" value="20" />
         </label>
       </div>
     </div>

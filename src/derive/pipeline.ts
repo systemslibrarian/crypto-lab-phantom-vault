@@ -2,6 +2,7 @@ import { buildCharset, hasRequiredCharacterClasses, mapBytesToPassword } from '.
 import { hmacDrbgGenerate, hmacDrbgInstantiate, type InternalDRBGState } from '../crypto/hmac-drbg';
 import { deriveSeedsWithProgress } from '../crypto/pbkdf2';
 import type { DerivationResult, DRBGState, VaultInputs } from '../types/vault';
+import { isSupportedLength, MAX_LENGTH, MIN_LENGTH } from './length';
 import { isSupportedVersion, MAX_VERSION, MIN_VERSION } from './version';
 
 const encoder = new TextEncoder();
@@ -31,8 +32,8 @@ export async function derivePassword(
     throw new Error(`Version must be a whole number from ${MIN_VERSION} through ${MAX_VERSION}.`);
   }
 
-  if (!Number.isInteger(inputs.length) || inputs.length < 8 || inputs.length > 64) {
-    throw new Error('Length must be a whole number between 8 and 64.');
+  if (!isSupportedLength(inputs.length)) {
+    throw new Error(`Length must be a whole number between ${MIN_LENGTH} and ${MAX_LENGTH}.`);
   }
 
   // Context fields feed a NUL-separated salt string; a NUL inside a field

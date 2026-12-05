@@ -79,10 +79,9 @@ function chiSquareCritical(df, z) {
 }
 
 const df = CHARSET.length - 1;
-// Strict alpha: a correct uniform mapping sits near df (=88), so it clears this
-// bar ~99.99% of the time — safe to gate CI on. A biased mapping (e.g. naive
-// `byte % N`) inflates the statistic into the hundreds or thousands, far past
-// this threshold, so genuine bias is still caught deterministically.
+// With a uniform source the statistic is usually near df (=88). This small
+// upper-tail alpha makes false alarms unlikely. Bias detection still depends
+// on the sample size and the size of the deviation.
 const ALPHA = 1e-4;
 const Z_ALPHA = 3.719016485; // standard-normal upper-tail quantile for 1e-4
 const critical = chiSquareCritical(df, Z_ALPHA);
@@ -97,7 +96,7 @@ console.log(`Critical value (alpha=${ALPHA}): ${critical.toFixed(2)}`);
 console.log('');
 console.log(
   pass
-    ? `PASS: ${statistic.toFixed(2)} < ${critical.toFixed(2)} — distribution is consistent with uniform (fail to reject H0). Rejection sampling removed modulo bias as intended.`
+    ? `PASS: ${statistic.toFixed(2)} < ${critical.toFixed(2)} — Sample frequencies are consistent with uniformity (fail to reject H0).`
     : `FAIL: ${statistic.toFixed(2)} >= ${critical.toFixed(2)} — distribution deviates from uniform at alpha=${ALPHA}. Investigate the mapping.`,
 );
 

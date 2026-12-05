@@ -8,6 +8,7 @@ import {
   hasPrintableAsciiCompositionModel,
 } from './crypto/charset';
 import { derivePassword, type PipelineStep } from './derive/pipeline';
+import { isSupportedLength, MAX_LENGTH, MIN_LENGTH } from './derive/length';
 import { isSupportedVersion, MAX_VERSION, MIN_VERSION } from './derive/version';
 import { createForm } from './ui/form';
 import { createOutput } from './ui/output';
@@ -379,8 +380,8 @@ async function runDerivation(forProof = false): Promise<void> {
     return;
   }
 
-  if (!Number.isInteger(inputs.length) || inputs.length < 8 || inputs.length > 64) {
-    form.setError('Length must be a whole number between 8 and 64.');
+  if (!isSupportedLength(inputs.length)) {
+    form.setError(`Length must be a whole number between ${MIN_LENGTH} and ${MAX_LENGTH}.`);
     return;
   }
 
