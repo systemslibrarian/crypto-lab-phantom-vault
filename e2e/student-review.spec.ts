@@ -120,3 +120,39 @@ test('digit-only output distinguishes exact byte counts from the generated sampl
   await expect(page.locator('.dist-summary')).toContainText('6 low positions');
   await expect(page.locator('.dist-summary')).toContainText('Run observation (not a statistical proof)');
 });
+
+test('copy refusal keeps the password masked and a late copy identifies earlier output', async ({ page }) => {
+  await page.addInitScript(() => {
+    const blocked = () => Promise.reject(new DOMException('Denied', 'NotAllowedError'));
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: blocked, readText: blocked },
+      configurable: true
+    });
+  });
+  await page.goto('./');
+  await page.locator('#master-passphrase').fill('fictional library example');
+  const service = page.locator('#service');
+  await service.fill('library.example');
+  await page.locator('#username').fill('reader');
+  await page.locator('#derive-button').click();
+  const password = page.locator('#password-value');
+  await expect(password).not.toHaveValue('');
+  const copy = page.locator('#copy-password');
+  const status = page.locator('#copy-status');
+  await copy.press('Enter');
+  await expect(status).toContainText('The password was not copied.');
+  await expect(password).toHaveAttribute('type', 'password');
+  await expect(copy).toBeFocused();
+  await expect(copy).toHaveText('Copy');
+
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => new Promise<void>(resolve => {
+      document.addEventListener('finish-classroom-copy', () => resolve(), { once: true });
+    });
+  });
+  await copy.press('Enter');
+  await service.fill('other.example');
+  await expect(password).toHaveValue('');
+  await page.evaluate(() => document.dispatchEvent(new Event('finish-classroom-copy')));
+  await expect(status).toContainText('An earlier password was copied.');
+});

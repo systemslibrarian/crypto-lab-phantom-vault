@@ -64,6 +64,7 @@ export function createOutput(): OutputController {
   const liveRegion = requireNode<HTMLElement>(wrapper, '#output-live');
 
   let clearClipboardTimer: number | null = null;
+  let copyPending = false;
 
   revealButton.addEventListener('click', () => {
     const hidden = passwordInput.type === 'password';
@@ -72,21 +73,27 @@ export function createOutput(): OutputController {
   });
 
   copyButton.addEventListener('click', async () => {
-    if (!passwordInput.value) {
-      return;
-    }
+    if (!passwordInput.value || copyPending) return;
 
-    if (!navigator.clipboard) {
-      passwordInput.type = 'text';
-      passwordInput.select();
-      copyStatus.textContent = 'Clipboard API unavailable. Select password and copy manually.';
+    const clipboard = navigator.clipboard;
+    if (!clipboard) {
+      copyStatus.textContent = 'Clipboard unavailable. Use Reveal if you want to copy manually.';
       return;
     }
 
     const copied = passwordInput.value;
-    await navigator.clipboard.writeText(copied);
-    copyStatus.textContent =
-      'Copied! Auto-clear will run in 30 s — only if the clipboard still holds this password.';
+    copyPending = true;
+    try {
+      await clipboard.writeText(copied);
+    } catch {
+      copyStatus.textContent = 'The browser blocked copying. The password was not copied.';
+      return;
+    } finally {
+      copyPending = false;
+    }
+    copyStatus.textContent = passwordInput.value === copied
+      ? 'Password copied. This page will check the clipboard in 30 seconds.'
+      : 'An earlier password was copied. This page will check the clipboard in 30 seconds.';
 
     if (clearClipboardTimer !== null) {
       window.clearTimeout(clearClipboardTimer);
@@ -100,13 +107,13 @@ export function createOutput(): OutputController {
       // refused anyway. Verify first; if the platform will not let us verify,
       // warn instead of blindly overwriting newer content.
       try {
-        const current = await navigator.clipboard.readText();
+        const current = await clipboard.readText();
         if (current !== copied) {
           copyStatus.textContent =
-            'Clipboard has newer content — left untouched. The password is no longer on it.';
+            'Clipboard contents differ from the copied password. This page left them untouched.';
           return;
         }
-        await navigator.clipboard.writeText('');
+        await clipboard.writeText('');
         copyStatus.textContent = 'Clipboard cleared.';
       } catch {
         copyStatus.textContent =
