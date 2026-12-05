@@ -81,25 +81,7 @@ jobs:
       # `type-check && test && verify:uniformity`, and if it ever stops being,
       # this gate does not quietly change with it.
       - run: npm run type-check
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == 'f81f7b53a92440c15ecc980a3f07abe31693ce91' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/pages.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '36733e04ee52a3ab3a304c9cc833188317cf88fc2bf352791e8094f6df9f2681'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Standard unit tests
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm test
-      - name: Check reviewed lesson formulas and fixtures
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          node --import tsx --test src/crypto/hmac-drbg.test.ts src/crypto/pbkdf2.test.ts src/derive/pipeline.test.ts src/catalog-findings.test.ts src/crypto/charset.test.ts src/ui/entropy-cap.test.ts src/ui/distribution.test.ts src/ui/form.test.ts
+      - run: npm test
       - run: npm run verify:uniformity
       - run: npm run build
       - name: Install Playwright browser
@@ -108,25 +90,8 @@ jobs:
       # Playwright suite; now that it is scoped to the a11y specs, this step has
       # to name the command that still covers the claims suite too, or splitting
       # the scripts would have silently dropped it from deployment.
-      - name: Standard browser claims and accessibility
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm run test:e2e
-      - name: Check the reviewed classroom paths and artifact checksum
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npm run test:e2e -- e2e/student-review.spec.ts --workers=2 --retries=0
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  dist/.nojekyll
-          fcefcc97e9293796241c04831b963c88363b7d8443777da76442b5b774abbdae  dist/assets/index-C_fzCeK5.css
-          26582bf45db94ab5627e6bcf145d9fea05e6717efcca59a15471d334cec66684  dist/assets/index-v8CsJ1o3.js
-          767524c81a00cc92a38dd24776144a0bc201cf9d1c2494c008afba01dc3b80d2  dist/assets/pbkdf2.worker-B4GslZHt.js
-          41920cba7f97e7068ecd2252d4d233a1dc75c68d41504dc75224d1cbf4c0acc3  dist/favicon.svg
-          41666bd3909144818478ef28e7c3e93d828806c6572e583bea6cfa1bc09b8a88  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Browser claims and accessibility gate (axe-core, WCAG A/AA)
+        run: npm run test:e2e
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
