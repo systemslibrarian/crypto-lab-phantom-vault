@@ -63,7 +63,6 @@ export function createOutput(): OutputController {
   const entropyNote = requireNode<HTMLElement>(wrapper, '#entropy-note');
   const liveRegion = requireNode<HTMLElement>(wrapper, '#output-live');
 
-  let clearClipboardTimer: number | null = null;
   let copyPending = false;
 
   revealButton.addEventListener('click', () => {
@@ -92,34 +91,8 @@ export function createOutput(): OutputController {
       copyPending = false;
     }
     copyStatus.textContent = passwordInput.value === copied
-      ? 'Password copied. This page will check the clipboard in 30 seconds.'
-      : 'An earlier password was copied. This page will check the clipboard in 30 seconds.';
-
-    if (clearClipboardTimer !== null) {
-      window.clearTimeout(clearClipboardTimer);
-    }
-
-    clearClipboardTimer = window.setTimeout(async () => {
-      clearClipboardTimer = null;
-      // Clear only what this page put there. The old timer overwrote the
-      // clipboard unconditionally, destroying whatever the user had copied in
-      // the 30 seconds since — and a clear outside a user gesture can be
-      // refused anyway. Verify first; if the platform will not let us verify,
-      // warn instead of blindly overwriting newer content.
-      try {
-        const current = await clipboard.readText();
-        if (current !== copied) {
-          copyStatus.textContent =
-            'Clipboard contents differ from the copied password. This page left them untouched.';
-          return;
-        }
-        await clipboard.writeText('');
-        copyStatus.textContent = 'Clipboard cleared.';
-      } catch {
-        copyStatus.textContent =
-          'Could not verify the clipboard still holds the password — it was not overwritten. Clear it manually if needed.';
-      }
-    }, 30_000);
+      ? 'Password copied. Replace or clear the clipboard when finished.'
+      : 'An earlier password was copied. Replace or clear the clipboard when finished.';
   });
 
   function setOutput(
