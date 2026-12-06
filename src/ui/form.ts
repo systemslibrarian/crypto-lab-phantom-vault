@@ -88,13 +88,17 @@ export function createForm(): FormController {
       </div>
     </div>
 
-    <fieldset class="charset-fieldset">
+    <fieldset class="charset-fieldset" aria-describedby="charset-rule">
       <legend>Character Set</legend>
       <label><input type="checkbox" id="charset-lower" checked aria-label="Lowercase letters" /> a-z</label>
       <label><input type="checkbox" id="charset-upper" checked aria-label="Uppercase letters" /> A-Z</label>
       <label><input type="checkbox" id="charset-digits" checked aria-label="Digits" /> 0-9</label>
       <label><input type="checkbox" id="charset-symbols" checked aria-label="Symbols" /> !@#</label>
     </fieldset>
+
+    <p class="helper-text" id="charset-rule">
+      Each selected class must appear in the password. Select another class before clearing the last one.
+    </p>
 
     <p class="helper-text" id="form-warning" role="status" aria-live="polite"></p>
     <p class="error-text" id="form-error" role="alert"></p>

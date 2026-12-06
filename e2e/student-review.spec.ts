@@ -97,6 +97,23 @@ test('the capacity chart only describes lengths the derivation accepts', async (
     await expect.soft(page.locator('#cap-verdict')).toContainText('Enter a whole-number length from 8 to 64.', { timeout: 700 });
   }
 
+  const choices = page.getByRole('group', { name: 'Character Set' });
+  await expect(choices).toHaveAccessibleDescription(/Each selected class must appear/);
+  await expect(choices).toHaveAccessibleDescription(/before clearing the last one/);
+  await length.fill('20');
+  for (const id of ['lower', 'upper', 'symbols']) {
+    await page.locator(`#charset-${id}`).uncheck();
+  }
+  const digits = page.locator('#charset-digits');
+  await expect(digits).toBeChecked();
+  await expect(digits).toBeDisabled();
+  await expect(ceiling).toHaveText('66 bits');
+  await page.locator('#charset-lower').check();
+  await expect(digits).toBeEnabled();
+  for (const id of ['upper', 'symbols']) {
+    await page.locator(`#charset-${id}`).check();
+  }
+
   const scan = await new AxeBuilder({ page }).include('#mount-entropy-cap')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
