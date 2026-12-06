@@ -156,3 +156,32 @@ test('copy refusal keeps the password masked and a late copy identifies earlier 
   await page.evaluate(() => document.dispatchEvent(new Event('finish-classroom-copy')));
   await expect(status).toContainText('An earlier password was copied.');
 });
+
+test('the input form explains byte-sensitive passphrases and trimmed context', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  const passphrase = page.locator('#master-passphrase');
+  await expect(passphrase).toHaveAccessibleDescription(/including spaces, without Unicode normalization/);
+  await expect(page.locator('#service')).toHaveAccessibleDescription(/surrounding whitespace trimmed/);
+  await expect(page.locator('#username')).toHaveAccessibleDescription(/letter case still matters/);
+
+  await page.locator('#charset-lower').uncheck();
+  await page.locator('#charset-upper').uncheck();
+  await page.locator('#charset-symbols').uncheck();
+  await page.locator('#username').fill(' reader ');
+  for (const [entered, service, expected] of [
+    ['classroom café', ' library.example ', '09773294452422474602'],
+    ['classroom café', 'library.example', '09773294452422474602'],
+    ['classroom cafe\u0301', 'library.example', '17299550487956217114'],
+    ['classroom café ', 'library.example', '03643651658910338915'],
+  ]) {
+    await passphrase.fill(entered);
+    await page.locator('#service').fill(service);
+    await expect(page.locator('#password-value')).toHaveValue('');
+    await page.locator('#derive-button').click();
+    await expect(page.locator('#password-value')).toHaveValue(expected);
+  }
+  const scan = await new AxeBuilder({ page }).include('.panel-form')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

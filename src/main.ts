@@ -41,7 +41,7 @@ app.innerHTML = `
         <p class="cl-hero-desc">
           Regenerate a site-specific password on demand from a master passphrase plus
           context, watching PBKDF2 key-stretch, HMAC-DRBG, and rejection sampling build
-          it step by step — with nothing stored.
+          it step by step without saving a password vault.
         </p>
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
@@ -140,7 +140,7 @@ app.innerHTML = `
       <h2 id="how-modal-title">How Phantom Vault Works</h2>
       <ol>
         <li>Traditional password managers store secrets. Storage can be breached.</li>
-        <li>Phantom Vault stores nothing. Passwords are derived by math on demand.</li>
+        <li>The page derives passwords on demand without saving a vault. The current output remains available until it is cleared or replaced. The page saves your theme preference.</li>
         <li>Pipeline: passphrase -> PBKDF2 -> HMAC-DRBG -> rejection sampling -> password.</li>
         <li>PBKDF2 uses the passphrase as the HMAC-SHA-256 key. It combines 600,000 chained HMAC outputs into the 32-byte seed.</li>
         <li>The HMAC_DRBG state transition follows SP 800-90A Rev.1 §10.1.2; this teaching pipeline's deterministic PBKDF2 seed and public context bytes are not a claim of NIST RBG deployment conformance.</li>

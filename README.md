@@ -6,10 +6,10 @@ Phantom Vault is a stateless password derivation demo that combines PBKDF2-SHA-2
 
 ## When to Use It
 
-- You want deterministic per-service passwords without syncing a vault: the same inputs always reproduce the same password on any device.
+- The same complete inputs in this derivation profile reproduce the same classroom password. The passphrase is encoded in UTF-8, including surrounding spaces, without Unicode normalization. The browser trims surrounding spaces from service and username and preserves their case. Free-form service labels are used as entered after that trimming.
 - You need explicit rotation by version number: incrementing `version` requests a new derivation while old versions remain reproducible. Because the output space is finite, the site must verify the observed replacement rather than assume every version is collision-free.
 - You want an auditable educational pipeline: the UI exposes progress and DRBG state snapshots so each derivation stage is inspectable.
-- You should not use it when users need recovery workflows: because no secrets are stored, forgotten master passphrases cannot be recovered.
+- You should not use it when users need recovery workflows: because this design has no recovery mechanism for a forgotten master passphrase.
 - You should not use it where policy requires random one-time generated passwords per account: this design is deterministic by definition.
 - Do NOT use it to protect real credentials — it is an educational demo, not a hardened password manager.
 

@@ -55,21 +55,25 @@ export function createForm(): FormController {
 
   wrapper.innerHTML = `
     <h2 class="panel-title">Derive Password</h2>
+    <p id="derivation-input-note" class="helper-text">
+      The passphrase uses the entered UTF-8 bytes, including spaces, without Unicode normalization.
+      Service and username have their surrounding whitespace trimmed; letter case still matters.
+    </p>
     <div class="field-grid">
       <label class="field">
         <span>Master Passphrase</span>
         <div class="passphrase-wrap">
-          <input type="password" id="master-passphrase" autocomplete="off" required aria-required="true" minlength="1" />
+          <input type="password" id="master-passphrase" aria-describedby="derivation-input-note" autocomplete="off" required aria-required="true" minlength="1" />
           <button type="button" class="small-button" id="toggle-passphrase" aria-label="Show: toggle passphrase visibility">Show</button>
         </div>
       </label>
       <label class="field">
         <span>Service</span>
-        <input type="text" id="service" autocomplete="off" spellcheck="false" placeholder="github.com" />
+        <input type="text" id="service" aria-describedby="derivation-input-note" autocomplete="off" spellcheck="false" placeholder="github.com" />
       </label>
       <label class="field">
         <span>Username</span>
-        <input type="text" id="username" autocomplete="off" placeholder="name@example.com" />
+        <input type="text" id="username" aria-describedby="derivation-input-note" autocomplete="off" placeholder="name@example.com" />
       </label>
       <div class="field-inline-row">
         <label class="field field-inline">
