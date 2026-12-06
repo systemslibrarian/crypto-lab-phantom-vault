@@ -226,6 +226,12 @@ test('the input form explains byte-sensitive passphrases and trimmed context', a
   await page.goto('./');
   const passphrase = page.locator('#master-passphrase');
   await expect(passphrase).toHaveAccessibleDescription(/including spaces, without Unicode normalization/);
+  await expect(passphrase).toHaveAccessibleDescription(/at least one non-whitespace character/);
+  await passphrase.fill('   ');
+  await page.locator('#derive-button').click();
+  await expect(page.locator('#form-error')).toHaveText('Master passphrase cannot be empty or whitespace-only.');
+  await expect(page.locator('#password-value')).toHaveValue('');
+
   await expect(page.locator('#service')).toHaveAccessibleDescription(/surrounding whitespace trimmed/);
   await expect(page.locator('#username')).toHaveAccessibleDescription(/letter case still matters/);
 

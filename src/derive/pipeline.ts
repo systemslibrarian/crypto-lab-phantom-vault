@@ -20,7 +20,7 @@ export async function derivePassword(
   onProgress: (step: PipelineStep, pct: number) => void,
 ): Promise<DerivationResult & { meta: PipelineMeta }> {
   if (!inputs.masterPassphrase.trim()) {
-    throw new Error('Master passphrase is required.');
+    throw new Error('Master passphrase cannot be empty or whitespace-only.');
   }
 
   // The core validates its own boundaries rather than trusting the form.

@@ -56,7 +56,7 @@ export function createForm(): FormController {
   wrapper.innerHTML = `
     <h2 class="panel-title">Derive Password</h2>
     <p id="derivation-input-note" class="helper-text">
-      The passphrase uses the entered UTF-8 bytes, including spaces, without Unicode normalization.
+      The passphrase must contain at least one non-whitespace character. Derivation uses the entered UTF-8 bytes, including spaces, without Unicode normalization.
       Service and username have their surrounding whitespace trimmed; letter case still matters.
     </p>
     <div class="field-grid">

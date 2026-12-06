@@ -371,7 +371,7 @@ async function runDerivation(forProof = false): Promise<void> {
   const inputs = form.getInputs();
 
   if (!inputs.masterPassphrase.trim()) {
-    form.setError('Master passphrase cannot be empty.');
+    form.setError('Master passphrase cannot be empty or whitespace-only.');
     return;
   }
 

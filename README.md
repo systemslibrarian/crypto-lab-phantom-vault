@@ -6,7 +6,7 @@ Phantom Vault is a stateless password derivation demo that combines PBKDF2-SHA-2
 
 ## When to Use It
 
-- The same complete inputs in this derivation profile reproduce the same classroom password. The passphrase is encoded in UTF-8, including surrounding spaces, without Unicode normalization. The browser trims surrounding spaces from service and username and preserves their case. Free-form service labels are used as entered after that trimming.
+- The same complete inputs in this derivation profile reproduce the same classroom password. The passphrase is encoded in UTF-8, including surrounding spaces, without Unicode normalization. A passphrase containing only whitespace is rejected before derivation. The browser trims surrounding spaces from service and username and preserves their case. Free-form service labels are used as entered after that trimming.
 - You need explicit rotation by version number: incrementing `version` requests a new derivation while old versions remain reproducible. Because the output space is finite, the site must verify the observed replacement rather than assume every version is collision-free.
 - You want an auditable educational pipeline: the UI exposes progress and DRBG state snapshots so each derivation stage is inspectable.
 - You should not use it when users need recovery workflows: because this design has no recovery mechanism for a forgotten master passphrase.
@@ -33,7 +33,7 @@ The printable-ASCII composition heuristic uses `length × log₂(apparent charac
 
 - Master passphrase compromise cascades globally: if an attacker learns the passphrase, every derived credential can be regenerated.
 - Weak or low-entropy passphrase selection: deterministic generation cannot compensate for guessable input material.
-- Reused context (`service`, `username`, `version`) produces identical outputs. Distinct contexts can also collide in the finite password space, so a rotation must be checked at the destination account.
+- Reusing the same passphrase, context, and output settings reproduces the same password. Distinct inputs can also collide in the finite password space, so check the actual replacement when rotating an account password.
 - Incorrect implementation of rejection sampling: modulo-biased mapping would skew distribution and reduce effective password strength.
 - Operational misuse of versioning: failing to track version changes can lock users out after rotation.
 
