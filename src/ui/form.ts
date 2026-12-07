@@ -60,13 +60,13 @@ export function createForm(): FormController {
       Service and username have their surrounding whitespace trimmed; letter case still matters.
     </p>
     <div class="field-grid">
-      <label class="field">
-        <span>Master Passphrase</span>
+      <div class="field">
+        <label for="master-passphrase"><span>Master Passphrase</span></label>
         <div class="passphrase-wrap">
           <input type="password" id="master-passphrase" aria-describedby="derivation-input-note" autocomplete="off" required aria-required="true" minlength="1" />
           <button type="button" class="small-button" id="toggle-passphrase" aria-label="Show: toggle passphrase visibility">Show</button>
         </div>
-      </label>
+      </div>
       <label class="field">
         <span>Service</span>
         <input type="text" id="service" aria-describedby="derivation-input-note" autocomplete="off" spellcheck="false" placeholder="github.com" />

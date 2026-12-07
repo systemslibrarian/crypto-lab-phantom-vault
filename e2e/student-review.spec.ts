@@ -1,6 +1,20 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('the passphrase label stays separate from the visibility button', async ({ page }) => {
+  await page.goto('./');
+  const passphrase = page.locator('#master-passphrase');
+  await expect(passphrase).toHaveAccessibleName('Master Passphrase');
+  await page.getByRole('button', { name: /^Show: toggle passphrase/ }).press('Enter');
+  await expect(passphrase).toHaveAttribute('type', 'text');
+  await expect(passphrase).toHaveAccessibleName('Master Passphrase');
+  await page.getByRole('button', { name: /^Hide: toggle passphrase/ }).press('Enter');
+  await expect(passphrase).toHaveAttribute('type', 'password');
+  const scan = await new AxeBuilder({ page }).include('.field-grid')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('retry with the cleared passphrase retires the previous result and comparison', async ({ page }) => {
   await page.goto('./');
   await page.locator('#master-passphrase').fill('fictional library example');
