@@ -30,8 +30,8 @@ export function createOutput(): OutputController {
     <h2 class="panel-title">Password</h2>
     <div class="password-box">
       <input id="password-value" type="password" readonly autocomplete="off" aria-label="Derived password" />
-      <button type="button" id="reveal-password" class="small-button">Reveal</button>
-      <button type="button" id="copy-password" class="small-button">Copy</button>
+      <button type="button" id="reveal-password" class="small-button" disabled>Reveal</button>
+      <button type="button" id="copy-password" class="small-button" disabled>Copy</button>
     </div>
     <p id="copy-status" class="helper-text" role="status" aria-live="polite"></p>
     <div class="entropy-wrap">
@@ -105,6 +105,8 @@ export function createOutput(): OutputController {
     passwordInput.value = password;
     passwordInput.type = 'password';
     revealButton.textContent = 'Reveal';
+    revealButton.disabled = false;
+    copyButton.disabled = false;
 
     const charsetSize = buildCharset(charset).length;
     const ceilingBits = estimateEntropyBits(charsetSize, length);
@@ -131,6 +133,10 @@ export function createOutput(): OutputController {
 
   function clear(): void {
     passwordInput.value = '';
+    passwordInput.type = 'password';
+    revealButton.textContent = 'Reveal';
+    revealButton.disabled = true;
+    copyButton.disabled = true;
     liveRegion.textContent = '';
     entropyEffective.textContent = 'n/a';
     entropyCeiling.textContent = 'n/a';

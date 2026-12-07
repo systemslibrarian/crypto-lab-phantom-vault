@@ -62,6 +62,7 @@ export function createProof(): ProofController {
         </tr>
       </tbody>
     </table>
+    <button type="button" id="proof-reveal" class="small-button" aria-pressed="false" disabled>Show comparison passwords</button>
     <p id="proof-result" class="proof-result" aria-live="polite" role="status">Run the comparison to check deterministic reproduction and observe two changed-input outputs.</p>
   `;
 
@@ -72,6 +73,24 @@ export function createProof(): ProofController {
   const label3 = requireNode<HTMLElement>(wrapper, '#proof-label3');
   const label4 = requireNode<HTMLElement>(wrapper, '#proof-label4');
   const result = requireNode<HTMLElement>(wrapper, '#proof-result');
+  const reveal = requireNode<HTMLButtonElement>(wrapper, '#proof-reveal');
+  const rows = [run1, run2, run3, run4];
+  let passwords: Array<string | null> = [];
+
+  function renderPasswords(): void {
+    const visible = reveal.getAttribute('aria-pressed') === 'true';
+    rows.forEach((row, index) => {
+      const password = passwords[index];
+      row.textContent = password === undefined ? '—'
+        : password === null ? 'not run'
+        : visible ? password : 'Hidden';
+    });
+  }
+
+  reveal.addEventListener('click', () => {
+    reveal.setAttribute('aria-pressed', String(reveal.getAttribute('aria-pressed') !== 'true'));
+    renderPasswords();
+  });
 
   // `running` is an internal reentrancy guard so a proof cannot overlap itself.
   // It is intentionally SEPARATE from the external setBusy() flag: main.ts marks
@@ -95,6 +114,7 @@ export function createProof(): ProofController {
       // Progress in proof is intentionally hidden to keep the panel concise.
     };
 
+    reset();
     result.textContent = 'Checking determinism and observing changed-input outputs…';
     run1.textContent = '…';
     run2.textContent = '…';
@@ -108,12 +128,10 @@ export function createProof(): ProofController {
     let third: Awaited<ReturnType<typeof derivePassword>> | null = null;
     if (rotatedVersion === null) {
       label3.textContent = `rotation not run (maximum version ${MAX_VERSION})`;
-      run3.textContent = 'not run';
     } else {
       const rotated: VaultInputs = { ...inputs, version: rotatedVersion };
       label3.textContent = `version ${rotated.version}`;
       third = await derivePassword(rotated, silent);
-      run3.textContent = third.password;
     }
 
     // Change only the context (service/username), keeping the passphrase, to
@@ -123,9 +141,9 @@ export function createProof(): ProofController {
     label4.textContent = `service "${altService}"`;
     const fourth = await derivePassword(separated, silent);
 
-    run1.textContent = first.password;
-    run2.textContent = second.password;
-    run4.textContent = fourth.password;
+    passwords = [first.password, second.password, third?.password ?? null, fourth.password];
+    reveal.disabled = false;
+    renderPasswords();
 
     const deterministic = first.password === second.password;
     const rotates = third === null ? null : third.password !== first.password;
@@ -152,10 +170,10 @@ export function createProof(): ProofController {
   }
 
   function reset(): void {
-    run1.textContent = '—';
-    run2.textContent = '—';
-    run3.textContent = '—';
-    run4.textContent = '—';
+    passwords = [];
+    reveal.disabled = true;
+    reveal.setAttribute('aria-pressed', 'false');
+    renderPasswords();
     label3.textContent = 'version + 1';
     label4.textContent = 'different service';
     result.textContent = 'Run the comparison to check deterministic reproduction and observe two changed-input outputs.';

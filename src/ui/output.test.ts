@@ -54,9 +54,21 @@ test('the derived password is held in a password-type field, not shown in cleart
 
 test('clear() resets the readout and the live-region evidence', () => {
   const out = createOutput();
+  const reveal = out.element.querySelector<HTMLButtonElement>('#reveal-password')!;
+  const copy = out.element.querySelector<HTMLButtonElement>('#copy-password')!;
+  assert.equal(reveal.disabled, true);
+  assert.equal(copy.disabled, true);
   out.setOutput('Ab1!Ab1!Ab1!Ab1!Ab12', allClasses, 20, 30);
+  reveal.click();
+  const input = out.element.querySelector<HTMLInputElement>('#password-value')!;
+  assert.equal(input.type, 'text');
   out.clear();
 
+  assert.equal(input.type, 'password');
+  assert.equal(input.value, '');
+  assert.equal(reveal.textContent, 'Reveal');
+  assert.equal(reveal.disabled, true);
+  assert.equal(copy.disabled, true);
   assert.equal(text(out.element, '#entropy-effective'), 'n/a');
   assert.equal(text(out.element, '#entropy-ceiling'), 'n/a');
   assert.equal(text(out.element, '#entropy-passphrase'), 'n/a');

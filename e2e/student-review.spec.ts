@@ -79,15 +79,28 @@ test('classroom boundaries and current evidence', async ({ page }) => {
   await page.locator('#proof-button').click();
   await expect(page.locator('#proof-result')).toContainText('maximum supported version');
   await expect(page.locator('#proof-run3')).toHaveText('not run');
+  const compareReveal = page.getByRole('button', { name: 'Show comparison passwords' });
+  await expect(page.locator('#proof-run1')).toHaveText('Hidden');
+  await expect(compareReveal).toHaveAttribute('aria-pressed', 'false');
+  await compareReveal.press('Enter');
+  await expect(compareReveal).toHaveAttribute('aria-pressed', 'true');
   const first = await page.locator('#proof-run1').innerText();
-  expect(first).toHaveLength(20);
+  expect(first).toBe('AI&NP?pO-WQ{jGa!DZ94');
   await expect(page.locator('#proof-run2')).toHaveText(first);
+  await compareReveal.press('Enter');
+  await expect(page.locator('#proof-run1')).toHaveText('Hidden');
+  await page.locator('#reveal-password').press('Enter');
+  await expect(page.locator('#password-value')).toHaveAttribute('type', 'text');
   await expect(page.locator('#output-live')).toContainText('Password derived');
   await page.locator('#service').fill('changed.example');
   await expect(page.locator('#proof-run1')).toHaveText('—');
+  await expect(compareReveal).toBeDisabled();
+  await expect(page.locator('#copy-password')).toBeDisabled();
+  await expect(page.locator('#reveal-password')).toBeDisabled();
+  await expect(page.locator('#password-value')).toHaveAttribute('type', 'password');
   await expect(page.locator('#password-value')).toHaveValue('');
   await expect(page.locator('#output-live')).toBeEmpty();
-  const scan = await new AxeBuilder({ page }).include('#intro-panel')
+  const scan = await new AxeBuilder({ page }).include('#intro-panel').include('#mount-proof').include('#mount-output')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
