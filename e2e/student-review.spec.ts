@@ -1,6 +1,36 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('the format ceiling counts required character classes before applying the seed limit', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 850 });
+  await page.goto('./');
+  await page.locator('#master-passphrase').fill('Example classroom phrase 7');
+  await page.locator('#length').fill('8');
+  await page.locator('#service').fill('example.test');
+  await page.locator('#username').fill('student');
+
+  // Count each class-mask state independently of the production inclusion-exclusion sum.
+  const sizes = [26n, 26n, 10n, 27n];
+  let counts = [1n, ...Array<bigint>(15).fill(0n)];
+  for (let position = 0; position < 8; position++) {
+    const next = Array<bigint>(16).fill(0n);
+    for (let mask = 0; mask < counts.length; mask++) {
+      sizes.forEach((size, group) => { next[mask | (1 << group)] += counts[mask] * size; });
+    }
+    counts = next;
+  }
+  const exactBits = Math.log2(Number(counts[15]));
+  const alphabetBits = Math.log2(89 ** 8);
+  await expect(page.locator('#cap-ceiling-value')).toHaveText(`${alphabetBits.toFixed(0)} bits`);
+  await expect(page.locator('#cap-effective-value')).toHaveText(`${exactBits.toFixed(0)} bits`);
+  await page.locator('#derive-button').press('Enter');
+  await expect(page.locator('#entropy-effective')).toHaveText(`${exactBits.toFixed(1)} bits`);
+  await expect(page.locator('#entropy-ceiling')).toContainText(`${alphabetBits.toFixed(1)} bits`);
+  const result = await new AxeBuilder({ page }).include('.cap-chart').include('.entropy-wrap')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(result.violations).toEqual([]);
+});
+
 test('the passphrase label stays separate from the visibility button', async ({ page }) => {
   await page.goto('./');
   const passphrase = page.locator('#master-passphrase');

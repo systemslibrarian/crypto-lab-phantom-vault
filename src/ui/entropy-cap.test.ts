@@ -23,7 +23,7 @@ test('the score and the output ceilings vary independently', () => {
   const cap = createEntropyCap();
   cap.update({ masterPassphrase: 'abcdefgh', length: 20, charset: ALL });
   const short = width(cap.element, '#cap-effective-bar');
-  assert.equal(text(cap.element, '#cap-effective-value'), '130 bits');
+  assert.equal(text(cap.element, '#cap-effective-value'), '129 bits');
   assert.match(text(cap.element, '#cap-caption'), /38 bits/);
 
   cap.update({ masterPassphrase: 'ABCdef90', length: 20, charset: ALL });
@@ -64,7 +64,7 @@ test('Unicode input withholds the printable-ASCII passphrase heuristic', () => {
   assert.match(text(cap.element, '#cap-effective-name'), /format\/seed/i);
   assert.match(text(cap.element, '#cap-caption'), /estimate withheld/i);
   assert.match(text(cap.element, '#cap-caption'), /outside the printable-ASCII/i);
-  assert.equal(text(cap.element, '#cap-effective-value'), '130 bits');
+  assert.equal(text(cap.element, '#cap-effective-value'), '129 bits');
   assert.doesNotMatch(text(cap.element, '#cap-caption'), /correct.*bits/i);
 });
 

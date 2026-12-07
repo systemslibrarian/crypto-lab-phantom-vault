@@ -3,6 +3,7 @@ import {
   estimateEntropyBits,
   estimatePassphraseEntropyBits,
   hasPrintableAsciiCompositionModel,
+  validOutputBits,
 } from '../crypto/charset';
 import type { CharsetConfig, VaultInputs } from '../types/vault';
 import { isSupportedLength, MAX_LENGTH, MIN_LENGTH } from '../derive/length';
@@ -56,7 +57,8 @@ export function createEntropyCap(): EntropyCapController {
     <h2 class="panel-title">The entropy cap — the central lesson</h2>
     <p class="helper-text">
       With public context fixed, deterministic derivation preserves the limits of its inputs.
-      Change the output length or alphabet to see how many strings the format could hold.
+      The first bar counts all strings of the chosen length from the alphabet.
+      The second includes the rule that every selected class must appear, then applies the seed limit.
       The fixed ${PBKDF2_SEED_BITS}-bit seed also limits how many outputs can be reached.
     </p>
     <p class="helper-text">
@@ -113,7 +115,8 @@ export function createEntropyCap(): EntropyCapController {
     const size = charsetSize(inputs.charset);
     const validLength = isSupportedLength(inputs.length);
     const ceilingBits = validLength ? estimateEntropyBits(size, inputs.length) : 0;
-    const effectiveBits = Math.min(ceilingBits, PBKDF2_SEED_BITS);
+    const formatBits = validLength ? validOutputBits(inputs.charset, inputs.length) : 0;
+    const effectiveBits = Math.min(formatBits, PBKDF2_SEED_BITS);
 
     ceilingBar.style.width = `${pct(ceilingBits)}%`;
     effectiveBar.style.width = `${pct(effectiveBits)}%`;
@@ -123,7 +126,7 @@ export function createEntropyCap(): EntropyCapController {
     const linePct = `${pct(PBKDF2_SEED_BITS)}%`;
     line1.style.left = linePct;
     line2.style.left = linePct;
-    effectiveBar.dataset.capped = String(PBKDF2_SEED_BITS < ceilingBits);
+    effectiveBar.dataset.capped = String(PBKDF2_SEED_BITS < formatBits);
 
     const hasPassphrase = inputs.masterPassphrase.length > 0;
     if (!hasPassphrase) {
@@ -142,9 +145,9 @@ export function createEntropyCap(): EntropyCapController {
       verdict.textContent = '';
       return;
     }
-    verdict.textContent = PBKDF2_SEED_BITS < ceilingBits
+    verdict.textContent = PBKDF2_SEED_BITS < formatBits
       ? `The ${PBKDF2_SEED_BITS}-bit seed restricts reachable output support even when the alphabet and length allow more strings.`
-      : `The alphabet and length set a ceiling of about ${ceilingBits.toFixed(1)} bits. Required character classes can reduce the count.`;
+      : `The required classes and length limit the output support to about ${formatBits.toFixed(1)} bits at most.`;
   }
 
   function onWeakPreset(handler: () => void): void {

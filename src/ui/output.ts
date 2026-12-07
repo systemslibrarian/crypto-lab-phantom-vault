@@ -1,11 +1,12 @@
-import { estimateEntropyBits } from '../crypto/charset';
+import { buildCharset, estimateEntropyBits, validOutputBits } from '../crypto/charset';
 import { PBKDF2_SEED_BITS } from '../crypto/seed-size';
+import type { CharsetConfig } from '../types/vault';
 
 export interface OutputController {
   element: HTMLElement;
   setOutput: (
     password: string,
-    charsetSize: number,
+    charset: CharsetConfig,
     length: number,
     passphraseEntropyBits: number | null,
   ) => void;
@@ -97,7 +98,7 @@ export function createOutput(): OutputController {
 
   function setOutput(
     password: string,
-    charsetSize: number,
+    charset: CharsetConfig,
     length: number,
     passphraseEntropyBits: number | null,
   ): void {
@@ -105,8 +106,9 @@ export function createOutput(): OutputController {
     passwordInput.type = 'password';
     revealButton.textContent = 'Reveal';
 
+    const charsetSize = buildCharset(charset).length;
     const ceilingBits = estimateEntropyBits(charsetSize, length);
-    const effectiveBits = Math.min(ceilingBits, PBKDF2_SEED_BITS);
+    const effectiveBits = Math.min(validOutputBits(charset, length), PBKDF2_SEED_BITS);
 
     entropyEffective.textContent = `${effectiveBits.toFixed(1)} bits`;
     entropyCeiling.textContent = `${ceilingBits.toFixed(1)} bits (${length} chars × log₂ ${charsetSize})`;
@@ -118,7 +120,7 @@ export function createOutput(): OutputController {
       ? 'This input is outside the printable-ASCII composition model.'
       : 'The composition score assumes independent, uniform draws from the character classes seen in the phrase.';
     entropyNote.textContent =
-      `With public context fixed, a ${PBKDF2_SEED_BITS}-bit seed gives at most 2^${PBKDF2_SEED_BITS} distinct outputs. Requirements such as including every selected class can further reduce the format count. ${explanation} Actual entropy is not measured and depends on how the passphrase was chosen.`;
+      `With public context fixed, a ${PBKDF2_SEED_BITS}-bit seed gives at most 2^${PBKDF2_SEED_BITS} distinct outputs. The format/seed ceiling also accounts for the requirement that every selected class appear. ${explanation} Actual entropy is not measured and depends on how the passphrase was chosen.`;
     liveRegion.textContent =
       `Password derived. Format and seed ceiling: about ${effectiveBits.toFixed(1)} bits of output support. Actual passphrase entropy is unknown.`;
   }

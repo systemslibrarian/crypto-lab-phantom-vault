@@ -14,7 +14,7 @@ const { createForm } = await import('./ui/form');
 const { createOutput } = await import('./ui/output');
 const { createStateDisplay } = await import('./ui/state-display');
 const { derivePassword } = await import('./derive/pipeline');
-const { buildCharset, estimatePassphraseEntropyBits } = await import('./crypto/charset');
+const { estimatePassphraseEntropyBits } = await import('./crypto/charset');
 
 test('form inputs flow through the pipeline and populate the output + state panels', async () => {
   const form = createForm();
@@ -32,9 +32,8 @@ test('form inputs flow through the pipeline and populate the output + state pane
   const inputs = form.getInputs();
   const result = await derivePassword(inputs, () => {});
 
-  const charset = buildCharset(inputs.charset);
   const passEntropy = estimatePassphraseEntropyBits(inputs.masterPassphrase);
-  output.setOutput(result.password, charset.length, inputs.length, passEntropy);
+  output.setOutput(result.password, inputs.charset, inputs.length, passEntropy);
   stateDisplay.setStates(result.drbgStates, result.bytesGenerated, result.rejectionCount);
 
   // The output panel holds exactly the derived password, at the requested length.

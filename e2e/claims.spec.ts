@@ -325,7 +325,7 @@ test('version bounds are shared and Unicode input does not receive an ASCII stre
   });
 
   await expect(page.locator('#entropy-passphrase')).toContainText('not shown');
-  await expect(page.locator('#entropy-effective')).toHaveText('129.5 bits');
+  await expect(page.locator('#entropy-effective')).toHaveText('129.4 bits');
   await expect(page.locator('#entropy-note')).toContainText('outside the printable-ASCII');
 });
 
@@ -377,11 +377,11 @@ for (const width of [390, 1200]) {
     await page.goto('.');
     await page.fill('#master-passphrase', 'abcdefgh');
     await expect(page.locator('#cap-caption')).toContainText('38 bits');
-    await expect(page.locator('#cap-effective-value')).toHaveText('130 bits');
+    await expect(page.locator('#cap-effective-value')).toHaveText('129 bits');
 
     await page.fill('#master-passphrase', 'ABCdef90');
     await expect(page.locator('#cap-caption')).toContainText('48 bits');
-    await expect(page.locator('#cap-effective-value')).toHaveText('130 bits');
+    await expect(page.locator('#cap-effective-value')).toHaveText('129 bits');
 
     await page.fill('#length', '64');
     await expect(page.locator('#cap-ceiling-value')).toHaveText('414 bits');

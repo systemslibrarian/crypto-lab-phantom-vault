@@ -405,7 +405,7 @@ async function runDerivation(forProof = false): Promise<void> {
     const passphraseEntropyBits = hasPrintableAsciiCompositionModel(inputs.masterPassphrase)
       ? estimatePassphraseEntropyBits(inputs.masterPassphrase)
       : null;
-    output.setOutput(result.password, charset.length, inputs.length, passphraseEntropyBits);
+    output.setOutput(result.password, inputs.charset, inputs.length, passphraseEntropyBits);
     stateDisplay.setStates(result.drbgStates, result.bytesGenerated, result.rejectionCount);
     distribution.render(result.sampledBytes, charset.length);
     // Hand the attack panel exactly what an attacker would hold after this
