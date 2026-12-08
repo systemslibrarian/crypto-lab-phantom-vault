@@ -187,17 +187,15 @@ export function createForm(): FormController {
   usernameInput.addEventListener('input', emitEdit);
   versionInput.addEventListener('input', emitEdit);
 
+  function setPassphraseVisible(visible: boolean): void {
+    passphraseInput.type = visible ? 'text' : 'password';
+    const label = visible ? 'Hide' : 'Show';
+    toggleButton.textContent = label;
+    toggleButton.setAttribute('aria-label', `${label}: toggle passphrase visibility`);
+  }
+
   toggleButton.addEventListener('click', () => {
-    const hidden = passphraseInput.type === 'password';
-    passphraseInput.type = hidden ? 'text' : 'password';
-    // The name opens with the word on the button, so it has to move with it:
-    // axe 4.14 reports label-content-name-mismatch (WCAG 2.5.3 Label in Name)
-    // when the accessible name does not contain the visible text.
-    toggleButton.textContent = hidden ? 'Hide' : 'Show';
-    toggleButton.setAttribute(
-      'aria-label',
-      `${hidden ? 'Hide' : 'Show'}: toggle passphrase visibility`,
-    );
+    setPassphraseVisible(passphraseInput.type === 'password');
   });
 
   function setBusy(next: boolean): void {
@@ -236,6 +234,7 @@ export function createForm(): FormController {
 
   function clearSensitive(): void {
     passphraseInput.value = '';
+    setPassphraseVisible(false);
     // Programmatic assignment fires no `input` event, so anything driven by
     // onInputChange never learned the field had been emptied. main.ts calls this
     // at the end of EVERY successful derivation, which left the entropy-cap
@@ -248,6 +247,7 @@ export function createForm(): FormController {
 
   function clearAllInputs(): void {
     passphraseInput.value = '';
+    setPassphraseVisible(false);
     serviceInput.value = '';
     usernameInput.value = '';
     versionInput.value = String(MIN_VERSION);
