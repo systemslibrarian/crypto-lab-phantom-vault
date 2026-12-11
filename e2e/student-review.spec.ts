@@ -340,3 +340,38 @@ test('derivation preserves both input warnings when the worker falls back', asyn
   await expect(warning).toBeHidden();
   await expect(page.locator('#password-value')).toHaveValue('');
 });
+
+test('the derivation keeps keyboard focus and ignores repeat activation while working', async ({ page }) => {
+  await page.goto('./');
+  const button = page.locator('#derive-button');
+  const passphrase = page.locator('#master-passphrase');
+  await passphrase.fill('fictional classroom example');
+
+  await page.evaluate(() => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = async (...args) => {
+      const count = Number(document.body.dataset.derivationDigests ?? 0) + 1;
+      document.body.dataset.derivationDigests = String(count);
+      if (count === 1) {
+        await new Promise<void>(resolve => {
+          document.addEventListener('complete-classroom-digest', () => resolve(), { once: true });
+        });
+      }
+      return digest(...args);
+    };
+  });
+  await button.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-derivation-digests', '1');
+  await expect(button).toBeFocused({ timeout: 1200 });
+  await expect(button).toHaveAccessibleName('Derive Password');
+  await expect(button).toHaveAttribute('aria-busy', 'true');
+  await expect(passphrase).toBeDisabled();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-derivation-digests', '1');
+  await expect(page.locator('#password-value')).toHaveValue('');
+  await page.evaluate(() => document.dispatchEvent(new Event('complete-classroom-digest')));
+  await expect(page.locator('#password-value')).toHaveValue(/^.{20}$/);
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAttribute('aria-busy', 'false');
+  await expect(passphrase).toHaveValue('');
+});

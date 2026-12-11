@@ -323,6 +323,10 @@ summary:focus-visible {
   cursor: pointer;
 }
 
+.form-actions button[aria-busy="true"] {
+  cursor: progress;
+}
+
 .action-button {
   background: var(--accent-btn);
   color: var(--on-accent);

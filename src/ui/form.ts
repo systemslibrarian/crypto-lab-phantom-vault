@@ -200,9 +200,10 @@ export function createForm(): FormController {
 
   function setBusy(next: boolean): void {
     busy = next;
-    deriveButton.disabled = next;
-    proofButton.disabled = next;
-    deriveButton.textContent = next ? 'Deriving...' : 'Derive Password';
+    for (const button of [deriveButton, proofButton]) {
+      button.setAttribute('aria-disabled', String(next));
+      button.setAttribute('aria-busy', String(next));
+    }
     // Freeze every derivation input while the pipeline runs. The run derives
     // from a snapshot taken at click time, so a field edited mid-run would get
     // a result computed from values the form no longer shows — the input is
@@ -271,11 +272,15 @@ export function createForm(): FormController {
   }
 
   function onDerive(handler: () => void): void {
-    deriveButton.addEventListener('click', handler);
+    deriveButton.addEventListener('click', () => {
+      if (!busy) handler();
+    });
   }
 
   function onProof(handler: () => void): void {
-    proofButton.addEventListener('click', handler);
+    proofButton.addEventListener('click', () => {
+      if (!busy) handler();
+    });
   }
 
   function onInputChange(handler: () => void): void {
