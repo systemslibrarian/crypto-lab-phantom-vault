@@ -312,3 +312,31 @@ test('the input form explains byte-sensitive passphrases and trimmed context', a
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('derivation preserves both input warnings when the worker falls back', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'Worker', {
+      configurable: true,
+      value: class {
+        constructor() { throw new Error('Classroom worker unavailable'); }
+      },
+    });
+  });
+  await page.goto('./');
+  await page.locator('#master-passphrase').fill('fictional lesson example');
+  await page.locator('#charset-lower').uncheck();
+  await page.locator('#charset-upper').uncheck();
+  await page.locator('#charset-symbols').uncheck();
+  await page.locator('#derive-button').click();
+  await expect(page.locator('#password-value')).toHaveValue(/^\d{20}$/);
+  const warning = page.locator('#form-warning');
+  await expect(warning).toContainText('Only one character class selected');
+  await expect(warning).toContainText('Service or username is blank');
+  await expect(warning).toContainText('derivation ran on the main thread');
+  const scan = await new AxeBuilder({ page }).include('#form-warning')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+  await page.locator('#service').fill('library.example');
+  await expect(warning).toBeHidden();
+  await expect(page.locator('#password-value')).toHaveValue('');
+});

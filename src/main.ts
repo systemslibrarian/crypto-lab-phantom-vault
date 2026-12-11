@@ -386,11 +386,14 @@ async function runDerivation(forProof = false): Promise<void> {
   }
 
   const enabledClasses = [inputs.charset.lowercase, inputs.charset.uppercase, inputs.charset.digits, inputs.charset.symbols].filter(Boolean).length;
+  const warnings: string[] = [];
   if (enabledClasses === 1) {
-    form.setWarning('Only one character class selected. This limits the output alphabet.');
-  } else if (!inputs.service || !inputs.username) {
-    form.setWarning('Service or username is blank. This is allowed, but reduces context separation.');
+    warnings.push('Only one character class selected. This limits the output alphabet.');
   }
+  if (!inputs.service || !inputs.username) {
+    warnings.push('Service or username is blank. This is allowed, but reduces context separation.');
+  }
+  form.setWarning(warnings.join(' '));
 
   form.setBusy(true);
   entropyCap.setBusy(true);
@@ -424,7 +427,8 @@ async function runDerivation(forProof = false): Promise<void> {
     output.setStatus(`Generated ${result.bytesGenerated} bytes across ${generateCalls} DRBG generate call(s).`);
 
     if (result.meta.warning) {
-      form.setWarning(result.meta.warning);
+      warnings.push(result.meta.warning);
+      form.setWarning(warnings.join(' '));
     }
 
     if (forProof) {
@@ -464,6 +468,7 @@ async function runDerivation(forProof = false): Promise<void> {
 // onInputChange but not onEdit, so a run never retires its own results.)
 let hasResults = false;
 function retireResults(): void {
+  form.setWarning('');
   if (!hasResults) {
     return;
   }
