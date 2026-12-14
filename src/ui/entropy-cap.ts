@@ -129,8 +129,11 @@ export function createEntropyCap(): EntropyCapController {
     effectiveBar.dataset.capped = String(PBKDF2_SEED_BITS < formatBits);
 
     const hasPassphrase = inputs.masterPassphrase.length > 0;
+    const isWhitespaceOnly = hasPassphrase && !inputs.masterPassphrase.trim();
     if (!hasPassphrase) {
       caption.textContent = 'Type a master passphrase above to see the composition score.';
+    } else if (isWhitespaceOnly) {
+      caption.textContent = 'Composition score unavailable for a whitespace-only passphrase. The dashed line marks the fixed seed ceiling.';
     } else if (hasPrintableAsciiCompositionModel(inputs.masterPassphrase)) {
       const passphraseBits = estimatePassphraseEntropyBits(inputs.masterPassphrase);
       caption.textContent = `Printable-ASCII composition heuristic: ${passphraseBits.toFixed(0)} bits. The dashed line marks the fixed seed ceiling. Actual entropy is not measured.`;
@@ -143,6 +146,10 @@ export function createEntropyCap(): EntropyCapController {
     }
     if (!hasPassphrase) {
       verdict.textContent = '';
+      return;
+    }
+    if (isWhitespaceOnly) {
+      verdict.textContent = 'Enter a passphrase with at least one non-whitespace character to derive a password.';
       return;
     }
     verdict.textContent = PBKDF2_SEED_BITS < formatBits

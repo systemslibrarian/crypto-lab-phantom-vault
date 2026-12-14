@@ -1,6 +1,21 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('the capacity chart withholds a score for a rejected whitespace-only passphrase', async ({ page }) => {
+  await page.goto('./');
+  const field = page.locator('#master-passphrase');
+  await field.fill('            ');
+  await expect(page.locator('#cap-caption')).toContainText('Composition score unavailable');
+  await expect(page.locator('#cap-verdict')).toContainText('at least one non-whitespace character');
+  await expect(page.locator('#cap-effective-value')).toHaveText(/\d+ bits/);
+  await page.locator('#derive-button').press('Enter');
+  await expect(page.locator('#form-error')).toContainText('whitespace-only');
+  await expect(page.locator('#password-value')).toHaveValue('');
+  await field.fill('    A    ');
+  await expect(page.locator('#cap-caption')).toContainText('Printable-ASCII composition heuristic');
+  await expect(page.locator('#cap-verdict')).toContainText('limit the output support');
+});
+
 test('the format ceiling counts required character classes before applying the seed limit', async ({ page }) => {
   await page.setViewportSize({ width: 380, height: 850 });
   await page.goto('./');
