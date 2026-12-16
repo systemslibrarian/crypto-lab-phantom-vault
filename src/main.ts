@@ -403,7 +403,14 @@ async function runDerivation(forProof = false): Promise<void> {
   progressBar.style.width = '0%';
 
   try {
-    const result = await derivePassword(inputs, setProgress);
+    const result = await derivePassword(inputs, (step, pct) => {
+      if (step !== 'complete') setProgress(step, pct);
+    });
+    if (forProof) {
+      progressText.textContent = 'Checking comparison runs…';
+      await proof.runProof(inputs);
+    }
+
     const charset = buildCharset(inputs.charset);
     const passphraseEntropyBits = hasPrintableAsciiCompositionModel(inputs.masterPassphrase)
       ? estimatePassphraseEntropyBits(inputs.masterPassphrase)
@@ -431,12 +438,9 @@ async function runDerivation(forProof = false): Promise<void> {
       form.setWarning(warnings.join(' '));
     }
 
-    if (forProof) {
-      await proof.runProof(inputs);
-    }
-
     hasResults = true;
     form.clearSensitive();
+    setProgress('complete', 100);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown derivation error.';
     form.setError(message);
@@ -445,6 +449,7 @@ async function runDerivation(forProof = false): Promise<void> {
     stateDisplay.clear();
     distribution.clear();
     proof.reset();
+    form.clearSensitive();
     setPipelineState('error');
     progressText.textContent = message;
   } finally {
