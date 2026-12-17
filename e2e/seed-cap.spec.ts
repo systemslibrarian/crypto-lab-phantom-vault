@@ -17,7 +17,7 @@ for (const width of [1280, 380, 320]) {
     const output = await page.locator('#password-value').inputValue();
     expect(output).toHaveLength(64);
     await expect(page.locator('#entropy-effective')).toHaveText('256.0 bits');
-    await expect(page.locator('#entropy-note')).toContainText('actual entropy is not measured');
+    await expect(page.locator('#entropy-note')).toContainText('Actual entropy is not measured');
     await page.fill('#crack-wordlist', phrase);
     await page.click('#crack-run');
     await expect(page.locator('[data-crack-verdict]')).toContainText('FOUND after 1 guess', { timeout: 60_000 });
