@@ -220,6 +220,31 @@ test('digit-only output distinguishes exact byte counts from the generated sampl
   expect(report.violations).toEqual([]);
 });
 
+test('the symbols control names the complete output alphabet', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  const alphabet = '!@#$%^&*()_+-=[]{}|;:,./<>?';
+  const symbols = page.getByRole('checkbox', { name: 'Symbols', exact: true });
+  await expect(symbols).toHaveAccessibleDescription(`27 allowed symbols: ${alphabet}`);
+  await expect(page.locator('#symbol-alphabet code')).toHaveText(alphabet);
+  for (const name of ['Lowercase letters', 'Uppercase letters', 'Digits']) {
+    await page.getByRole('checkbox', { name, exact: true }).uncheck();
+  }
+  await page.getByLabel('Master Passphrase', { exact: true }).fill('Fictional symbols classroom example');
+  await page.getByLabel('Service', { exact: true }).fill('library.example');
+  await page.getByLabel('Username', { exact: true }).fill('reader');
+  await page.locator('#version').fill('999');
+  await page.getByRole('button', { name: 'Run Comparison', exact: true }).click();
+  // Calculated separately with Python hashlib and hmac for this classroom input.
+  await expect(page.getByLabel('Derived password', { exact: true })).toHaveValue('|[}[+,<%]+}-/}/+|?,=');
+  await expect(page.locator('#proof-label3')).toContainText('rotation not run (maximum version 999)');
+  await expect(page.locator('.dist-note').last()).toContainText('9 of 243');
+  await expect(page.locator('.dist-summary')).toContainText('13 low positions');
+  const report = await new AxeBuilder({ page }).include('.charset-fieldset').include('#symbol-alphabet')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(report.violations).toEqual([]);
+});
+
 test('copy refusal keeps the password masked and a late copy identifies earlier output', async ({ page }) => {
   await page.addInitScript(() => {
     const blocked = () => Promise.reject(new DOMException('Denied', 'NotAllowedError'));

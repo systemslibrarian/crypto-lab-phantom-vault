@@ -1,4 +1,5 @@
 import type { CharsetConfig, VaultInputs } from '../types/vault';
+import { CHARSETS } from '../crypto/charset';
 import { MAX_LENGTH, MIN_LENGTH } from '../derive/length';
 import { MAX_VERSION, MIN_VERSION } from '../derive/version';
 
@@ -93,9 +94,12 @@ export function createForm(): FormController {
       <label><input type="checkbox" id="charset-lower" checked aria-label="Lowercase letters" /> a-z</label>
       <label><input type="checkbox" id="charset-upper" checked aria-label="Uppercase letters" /> A-Z</label>
       <label><input type="checkbox" id="charset-digits" checked aria-label="Digits" /> 0-9</label>
-      <label><input type="checkbox" id="charset-symbols" checked aria-label="Symbols" /> !@#</label>
+      <label><input type="checkbox" id="charset-symbols" checked aria-describedby="symbol-alphabet" /> Symbols</label>
     </fieldset>
 
+    <p class="helper-text" id="symbol-alphabet">
+      ${CHARSETS.SYMBOLS.length} allowed symbols: <code></code>
+    </p>
     <p class="helper-text" id="charset-rule">
       Each selected class must appear in the password. Select another class before clearing the last one.
     </p>
@@ -119,6 +123,7 @@ export function createForm(): FormController {
   const toggleButton = requireNode<HTMLButtonElement>(wrapper, '#toggle-passphrase');
   const warningNode = requireNode<HTMLElement>(wrapper, '#form-warning');
   const errorNode = requireNode<HTMLElement>(wrapper, '#form-error');
+  requireNode<HTMLElement>(wrapper, '#symbol-alphabet code').textContent = CHARSETS.SYMBOLS;
 
   const charsetInputs = {
     lower: requireNode<HTMLInputElement>(wrapper, '#charset-lower'),
