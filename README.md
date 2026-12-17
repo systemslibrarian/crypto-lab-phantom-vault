@@ -21,6 +21,8 @@ The demo derives passwords in-browser from a master passphrase plus service cont
 
 The printable-ASCII composition heuristic uses `length × log₂(apparent character pool)` under independent, uniform selection from the classes seen in the phrase. Actual entropy depends on how the passphrase was chosen. Non-ASCII input suppresses the composition term. With public context fixed, a 256-bit seed gives at most 2^256 reachable outputs. The alphabet and length give a second upper bound, which required character classes can tighten.
 
+PBKDF2 uses the exact entered passphrase bytes and a public salt computed by hashing the UTF-8 service, username and decimal version separated by zero bytes. Service and username are trimmed. Length and selected character classes affect the later password mapping.
+
 ## Exhibits
 
 1. **The entropy cap.** The chart counts all alphabet strings and separately gives a ceiling that enforces the selected-class requirement and the fixed seed width. The dashed line marks the fixed 256-bit seed. Change length or character classes to see how the format ceiling moves. The composition score appears separately and does not determine either ceiling.

@@ -331,6 +331,10 @@ test('the input form explains byte-sensitive passphrases and trimmed context', a
 
   await expect(page.locator('#service')).toHaveAccessibleDescription(/surrounding whitespace trimmed/);
   await expect(page.locator('#username')).toHaveAccessibleDescription(/letter case still matters/);
+  const flow = page.getByRole('group', { name: 'Derivation pipeline' });
+  await expect(flow).toContainText('Master passphrase + service + username + version');
+  await expect(flow).toContainText('Rejection sampling + format rules');
+  await expect(page.locator('#step-list')).toContainText('a public salt derived from service, username and version');
 
   await page.locator('#charset-lower').uncheck();
   await page.locator('#charset-upper').uncheck();
@@ -348,6 +352,10 @@ test('the input form explains byte-sensitive passphrases and trimmed context', a
     await page.locator('#derive-button').click();
     await expect(page.locator('#password-value')).toHaveValue(expected);
   }
+  await page.locator('#username').fill('Reader');
+  await passphrase.fill('classroom café');
+  await page.locator('#derive-button').click();
+  await expect(page.locator('#password-value')).toHaveValue('60892872121017395498');
   const scan = await new AxeBuilder({ page }).include('.panel-form')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);

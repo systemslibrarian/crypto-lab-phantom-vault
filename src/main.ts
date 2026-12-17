@@ -76,21 +76,21 @@ app.innerHTML = `
         storing a vault database. Real credentials still depend on the secrecy of
         the passphrase and the security of the device.
       </p>
-      <div class="pipeline-flow" aria-label="Derivation pipeline: master passphrase, then PBKDF2, then HMAC-DRBG, then rejection sampling, then password">
-        <span class="flow-node flow-in">Master passphrase + site + version</span>
+      <div class="pipeline-flow" role="group" aria-label="Derivation pipeline">
+        <span class="flow-node flow-in">Master passphrase + service + username + version</span>
         <span class="flow-arrow" aria-hidden="true">→</span>
         <span class="flow-node">PBKDF2 · 600k</span>
         <span class="flow-arrow" aria-hidden="true">→</span>
         <span class="flow-node">HMAC-DRBG</span>
         <span class="flow-arrow" aria-hidden="true">→</span>
-        <span class="flow-node">Rejection sampling</span>
+        <span class="flow-node">Rejection sampling + format rules</span>
         <span class="flow-arrow" aria-hidden="true">→</span>
         <span class="flow-node flow-out">Your password</span>
       </div>
       <p class="lede-hint">
         <strong>Try it:</strong> derive a password, then bump the <strong>Version</strong>
-        and derive again. Same inputs reproduce it exactly. A new version usually produces
-        a different observed password, but the finite output space means collisions remain possible.
+        and derive again. The same passphrase, service, username, version, length and character classes
+        reproduce the same password. Compare the outputs to see whether the new version changed the result.
       </p>
     </section>
 
@@ -142,7 +142,7 @@ app.innerHTML = `
         <li>Traditional password managers store secrets. Storage can be breached.</li>
         <li>The page derives passwords on demand without saving a vault. The current output remains available until it is cleared or replaced. The page saves your theme preference.</li>
         <li>Pipeline: passphrase -> PBKDF2 -> HMAC-DRBG -> rejection sampling -> password.</li>
-        <li>PBKDF2 uses the passphrase as the HMAC-SHA-256 key. It combines 600,000 chained HMAC outputs into the 32-byte seed.</li>
+        <li>PBKDF2 uses the UTF-8 passphrase as the HMAC-SHA-256 key. The salt is SHA-256 of the service, username and version, in that order, separated by zero bytes. The salt is public and deterministic. PBKDF2 combines 600,000 chained HMAC outputs into the 32-byte seed.</li>
         <li>The HMAC_DRBG state transition follows SP 800-90A Rev.1 §10.1.2; this teaching pipeline's deterministic PBKDF2 seed and public context bytes are not a claim of NIST RBG deployment conformance.</li>
         <li>Request rotation by increasing version, then verify the observed password; finite outputs can collide.</li>
         <li>Effective strength is capped by your master passphrase: derivation cannot manufacture entropy a weak passphrase never had.</li>
@@ -219,7 +219,7 @@ const STEPS: StepInfo[] = [
   {
     key: 'stretching',
     label: 'PBKDF2 key stretch (600,000 HMAC-SHA-256 iterations)',
-    plain: 'Uses your passphrase as a key and combines the 600,000 successive HMAC results into a seed.',
+    plain: 'Uses the passphrase as a key and a public salt derived from service, username and version. Combines the 600,000 HMAC results into a seed.',
   },
   {
     key: 'instantiating',
