@@ -365,7 +365,7 @@ async function runDerivation(forProof = false): Promise<void> {
   retireResults();
   form.setError('');
   form.setWarning('');
-  output.setStatus('');
+  output.setDerivationStatus('');
   resetProgress();
 
   const inputs = form.getInputs();
@@ -431,7 +431,7 @@ async function runDerivation(forProof = false): Promise<void> {
     });
 
     const generateCalls = Math.max(0, result.drbgStates.length - 1);
-    output.setStatus(`Generated ${result.bytesGenerated} bytes across ${generateCalls} DRBG generate call(s).`);
+    output.setDerivationStatus(`Generated ${result.bytesGenerated} bytes across ${generateCalls} DRBG generate call(s).`);
 
     if (result.meta.warning) {
       warnings.push(result.meta.warning);
@@ -479,7 +479,7 @@ function retireResults(): void {
   }
   hasResults = false;
   output.clear();
-  output.setStatus('Inputs changed — derive again.');
+  output.setDerivationStatus('Inputs changed — derive again.');
   stateDisplay.clear();
   distribution.clear();
   proof.reset();

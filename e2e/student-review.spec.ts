@@ -281,6 +281,47 @@ test('copy refusal keeps the password masked and a late copy identifies earlier 
   await expect(status).toContainText('An earlier password was copied.');
 });
 
+test('late clipboard refusal leaves the current derivation guidance intact', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: () => new Promise<void>((_resolve, reject) => {
+          document.addEventListener('reject-classroom-copy', () => {
+            reject(new DOMException('Clipboard denied', 'NotAllowedError'));
+          }, { once: true });
+        }),
+      },
+    });
+  });
+  await page.goto('./');
+  await page.locator('#master-passphrase').fill('fictional library clipboard');
+  const service = page.locator('#service');
+  await service.fill('library.example');
+  await page.locator('#username').fill('classroom');
+  await page.locator('#derive-button').click();
+  const password = page.locator('#password-value');
+  await expect(password).not.toHaveValue('');
+  const copy = page.locator('#copy-password');
+  const status = page.locator('#copy-status');
+  const derivation = page.locator('#derivation-output-status');
+  await copy.press('Enter');
+  await expect(copy).toBeFocused();
+  await expect(copy).toHaveAttribute('aria-disabled', 'true');
+  await expect(status).toHaveText('Copying the classroom password…');
+  await service.fill('other.example');
+  await expect(password).toHaveValue('');
+  await page.evaluate(() => document.dispatchEvent(new Event('reject-classroom-copy')));
+  await expect(status).toContainText('The earlier password was not copied.');
+  await expect(derivation).toHaveText('Inputs changed — derive again.');
+  await expect(password).toHaveAttribute('type', 'password');
+  await expect(copy).not.toHaveAttribute('aria-disabled', 'true');
+  const scan = await new AxeBuilder({ page }).include('#mount-output')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('copy leaves later clipboard contents alone', async ({ page }) => {
   await page.clock.install();
   await page.addInitScript(() => {

@@ -291,7 +291,7 @@ test('editing a derivation input retires every result it produced', async ({ pag
   await page.fill('#service', 'gitlab.example');
 
   await expect(page.locator('#password-value')).toHaveValue('');
-  await expect(page.locator('#copy-status')).toContainText('Inputs changed');
+  await expect(page.locator('#derivation-output-status')).toContainText('Inputs changed');
   await expect(page.locator('#entropy-effective')).toHaveText('n/a');
   await expect(page.locator('#state-list .state-item')).toHaveCount(0);
   await expect(page.locator('.dist-summary')).toHaveCount(0);

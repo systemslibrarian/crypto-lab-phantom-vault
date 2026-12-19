@@ -10,7 +10,7 @@ export interface OutputController {
     length: number,
     passphraseEntropyBits: number | null,
   ) => void;
-  setStatus: (message: string) => void;
+  setDerivationStatus: (message: string) => void;
   clear: () => void;
 }
 
@@ -33,7 +33,8 @@ export function createOutput(): OutputController {
       <button type="button" id="reveal-password" class="small-button" disabled>Reveal</button>
       <button type="button" id="copy-password" class="small-button" disabled>Copy</button>
     </div>
-    <p id="copy-status" class="helper-text" role="status" aria-live="polite"></p>
+    <p id="derivation-output-status" class="helper-text" role="status"></p>
+    <p id="copy-status" class="helper-text" role="status"></p>
     <div class="entropy-wrap">
       <dl class="entropy-breakdown">
         <div class="entropy-row">
@@ -57,6 +58,7 @@ export function createOutput(): OutputController {
   const passwordInput = requireNode<HTMLInputElement>(wrapper, '#password-value');
   const copyButton = requireNode<HTMLButtonElement>(wrapper, '#copy-password');
   const revealButton = requireNode<HTMLButtonElement>(wrapper, '#reveal-password');
+  const derivationStatus = requireNode<HTMLElement>(wrapper, '#derivation-output-status');
   const copyStatus = requireNode<HTMLElement>(wrapper, '#copy-status');
   const entropyEffective = requireNode<HTMLElement>(wrapper, '#entropy-effective');
   const entropyCeiling = requireNode<HTMLElement>(wrapper, '#entropy-ceiling');
@@ -65,6 +67,7 @@ export function createOutput(): OutputController {
   const liveRegion = requireNode<HTMLElement>(wrapper, '#output-live');
 
   let copyPending = false;
+  let outputRevision = 0;
 
   revealButton.addEventListener('click', () => {
     const hidden = passwordInput.type === 'password';
@@ -82,16 +85,22 @@ export function createOutput(): OutputController {
     }
 
     const copied = passwordInput.value;
+    const copiedRevision = outputRevision;
     copyPending = true;
+    copyButton.setAttribute('aria-disabled', 'true');
+    copyStatus.textContent = 'Copying the classroom password…';
     try {
       await clipboard.writeText(copied);
     } catch {
-      copyStatus.textContent = 'The browser blocked copying. The password was not copied.';
+      copyStatus.textContent = outputRevision === copiedRevision
+        ? 'The browser blocked copying. The password was not copied.'
+        : 'The earlier password was not copied. The browser blocked that request.';
       return;
     } finally {
       copyPending = false;
+      copyButton.removeAttribute('aria-disabled');
     }
-    copyStatus.textContent = passwordInput.value === copied
+    copyStatus.textContent = outputRevision === copiedRevision
       ? 'Password copied. Replace or clear the clipboard when finished.'
       : 'An earlier password was copied. Replace or clear the clipboard when finished.';
   });
@@ -102,6 +111,7 @@ export function createOutput(): OutputController {
     length: number,
     passphraseEntropyBits: number | null,
   ): void {
+    outputRevision++;
     passwordInput.value = password;
     passwordInput.type = 'password';
     revealButton.textContent = 'Reveal';
@@ -127,11 +137,13 @@ export function createOutput(): OutputController {
       `Password derived. Format and seed ceiling: about ${effectiveBits.toFixed(1)} bits of output support. Actual passphrase entropy is unknown.`;
   }
 
-  function setStatus(message: string): void {
-    copyStatus.textContent = message;
+  function setDerivationStatus(message: string): void {
+    derivationStatus.textContent = message;
   }
 
   function clear(): void {
+    outputRevision++;
+    if (!copyPending) copyStatus.textContent = '';
     passwordInput.value = '';
     passwordInput.type = 'password';
     revealButton.textContent = 'Reveal';
@@ -147,7 +159,7 @@ export function createOutput(): OutputController {
   return {
     element: wrapper,
     setOutput,
-    setStatus,
+    setDerivationStatus,
     clear,
   };
 }
