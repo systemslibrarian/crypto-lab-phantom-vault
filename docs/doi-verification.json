@@ -1,0 +1,69 @@
+{
+  "checkedUtc": "2026-12-21T14:40:15.852976+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "catalogId": "CL21397",
+      "catalogRowAtCheck": 46197,
+      "doi": "10.17487/RFC8018",
+      "crossrefDoi": "10.17487/rfc8018",
+      "title": "PKCS #5: Password-Based Cryptography Specification Version 2.1",
+      "authors": [
+        "B. Kaliski",
+        "A. Rusch"
+      ],
+      "editors": [
+        "K. Moriarty"
+      ],
+      "year": 2017,
+      "publisher": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc8018",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC8018"
+    },
+    {
+      "doi": "10.6028/NIST.SP.800-90Ar1",
+      "crossrefDoi": "10.6028/nist.sp.800-90ar1",
+      "title": "Recommendation for Random Number Generation Using Deterministic Random Bit Generators",
+      "crossrefTitle": [
+        "Recommendation for Random Number Generation Using Deterministic Random Bit Generators"
+      ],
+      "authors": [
+        "Elaine B. Barker",
+        "John M. Kelsey"
+      ],
+      "year": 2015,
+      "publisher": "National Institute of Standards and Technology",
+      "venue": "NIST SP 800-90A Revision 1",
+      "crossrefPages": null,
+      "officialSource": "https://csrc.nist.gov/pubs/sp/800/90/a/r1/final",
+      "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.SP.800-90Ar1",
+      "catalogId": "CL11482",
+      "catalogRowAtCheck": 35048,
+      "citation": "Elaine B. Barker, John M. Kelsey. Recommendation for Random Number Generation Using Deterministic Random Bit Generators. NIST SP 800-90A Revision 1, 2015.",
+      "editionNote": "The selected publisher edition is the June 2015 final Revision 1. The catalog matches title, first author and year but stores no DOI; its private stored PDF was not compared byte-for-byte."
+    },
+    {
+      "doi": "10.17487/RFC2104",
+      "crossrefDoi": "10.17487/rfc2104",
+      "title": "HMAC: Keyed-Hashing for Message Authentication",
+      "crossrefTitle": [
+        "HMAC: Keyed-Hashing for Message Authentication"
+      ],
+      "authors": [
+        "H. Krawczyk",
+        "M. Bellare",
+        "R. Canetti"
+      ],
+      "year": 1997,
+      "publisher": "RFC Editor",
+      "venue": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc2104",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC2104",
+      "catalogId": "CL20103",
+      "catalogRowAtCheck": 44903,
+      "citation": "H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, 1997."
+    }
+  ]
+}

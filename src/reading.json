@@ -1,0 +1,26 @@
+[
+  {
+    "label": "Password-based key derivation",
+    "citation": "K. Moriarty (editor), B. Kaliski, A. Rusch. PKCS #5: Password-Based Cryptography Specification Version 2.1. RFC 8018, 2017.",
+    "doi": "10.17487/RFC8018",
+    "catalogId": "CL21397",
+    "checkedUtc": "2026-12-21",
+    "note": "The PBKDF2 construction and parameter reference."
+  },
+  {
+    "doi": "10.6028/NIST.SP.800-90Ar1",
+    "citation": "Elaine B. Barker, John M. Kelsey. Recommendation for Random Number Generation Using Deterministic Random Bit Generators. NIST SP 800-90A Revision 1, 2015.",
+    "catalogId": "CL11482",
+    "checkedUtc": "2026-12-21",
+    "label": "Deterministic random-bit generation",
+    "note": "The June 2015 Revision 1 specification for the HMAC_DRBG component."
+  },
+  {
+    "doi": "10.17487/RFC2104",
+    "citation": "H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, 1997.",
+    "catalogId": "CL20103",
+    "checkedUtc": "2026-12-21",
+    "label": "HMAC component",
+    "note": "The keyed-hash construction used by the derivation and deterministic-generator components."
+  }
+]
