@@ -371,17 +371,17 @@ async function runDerivation(forProof = false): Promise<void> {
   const inputs = form.getInputs();
 
   if (!inputs.masterPassphrase.trim()) {
-    form.setError('Master passphrase cannot be empty or whitespace-only.');
+    form.setError('Master passphrase cannot be empty or whitespace-only.', 'masterPassphrase');
     return;
   }
 
   if (!isSupportedVersion(inputs.version)) {
-    form.setError(`Version must be a whole number from ${MIN_VERSION} through ${MAX_VERSION}.`);
+    form.setError(`Version must be a whole number from ${MIN_VERSION} through ${MAX_VERSION}.`, 'version');
     return;
   }
 
   if (!isSupportedLength(inputs.length)) {
-    form.setError(`Length must be a whole number between ${MIN_LENGTH} and ${MAX_LENGTH}.`);
+    form.setError(`Length must be a whole number between ${MIN_LENGTH} and ${MAX_LENGTH}.`, 'length');
     return;
   }
 

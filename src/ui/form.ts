@@ -3,13 +3,15 @@ import { CHARSETS } from '../crypto/charset';
 import { MAX_LENGTH, MIN_LENGTH } from '../derive/length';
 import { MAX_VERSION, MIN_VERSION } from '../derive/version';
 
+type ValidationField = 'masterPassphrase' | 'version' | 'length';
+
 export interface FormController {
   element: HTMLElement;
   getInputs: () => VaultInputs;
   setBusy: (busy: boolean) => void;
   clearSensitive: () => void;
   clearAllInputs: () => void;
-  setError: (message: string) => void;
+  setError: (message: string, field?: ValidationField) => void;
   setWarning: (message: string) => void;
   onDerive: (handler: () => void) => void;
   onProof: (handler: () => void) => void;
@@ -147,6 +149,7 @@ export function createForm(): FormController {
   };
   const editHandlers: Array<() => void> = [];
   const emitEdit = (): void => {
+    setError('');
     for (const handler of editHandlers) {
       handler();
     }
@@ -268,8 +271,23 @@ export function createForm(): FormController {
     }
   }
 
-  function setError(message: string): void {
+  let invalidField: { input: HTMLInputElement; description: string | null } | undefined;
+  function setError(message: string, field?: ValidationField): void {
+    if (invalidField) {
+      const { input, description } = invalidField;
+      input.removeAttribute('aria-invalid');
+      if (description) input.setAttribute('aria-describedby', description);
+      else input.removeAttribute('aria-describedby');
+      invalidField = undefined;
+    }
     errorNode.textContent = message;
+    if (!field) return;
+    const input = { masterPassphrase: passphraseInput, version: versionInput, length: lengthInput }[field];
+    const description = input.getAttribute('aria-describedby');
+    invalidField = { input, description };
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', description ? `${description} ${errorNode.id}` : errorNode.id);
+    input.focus();
   }
 
   function setWarning(message: string): void {
