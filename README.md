@@ -53,6 +53,8 @@ A program that returns a passphrase from the list without a test wins about 1 ga
 
 The exhibits always use 600,000 iterations. The setting of 1,000 exists only in the Challenge. `src/challenge/passphrase-guessing.ts` runs PBKDF2 with that count and then this lab's own HMAC-DRBG and mapping functions. A test shows that the same function gives the same passwords as `derivePassword()` when it uses 600,000 iterations.
 
+**The page's security policy changed for the Challenge.** This page's Content Security Policy (the browser's list of what the page may load and run) now also lets the page run WebAssembly and scripts from `blob:` addresses, so that student Python can run in the page. In policy terms, `script-src` gained `'wasm-unsafe-eval'` and `blob:` (it was `'self' 'unsafe-inline'`). It still blocks scripts, styles, images and data from every other site, and it still blocks `eval()`. Students are told this under the editor.
+
 ## What Can Go Wrong
 
 - Master passphrase compromise cascades globally: if an attacker learns the passphrase, every derived credential can be regenerated.
