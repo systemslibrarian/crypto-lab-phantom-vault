@@ -8,6 +8,7 @@ test('derivation validation focuses the current field and clears corrected error
   const passphrase = page.getByLabel('Master Passphrase', { exact: true });
   const version = page.getByRole('spinbutton', { name: /Version/ });
   const length = page.getByRole('spinbutton', { name: /Length/ });
+  const service = page.getByRole('textbox', { name: 'Service', exact: true });
   const submit = page.getByRole('button', { name: 'Derive Password', exact: true });
   const error = page.locator('#form-error');
   for (const [field, incorrect, correct, message] of [
@@ -22,6 +23,9 @@ test('derivation validation focuses the current field and clears corrected error
     await expect(field).toHaveAttribute('aria-invalid', 'true');
     await expect(field).toHaveAccessibleDescription(new RegExp(message.replace('.', '\\.')));
     await expect(error).toHaveText(message);
+    await service.fill(`classroom-${incorrect.length}.example`);
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(error).toHaveText(message);
     await field.fill(correct);
     await expect(field).not.toHaveAttribute('aria-invalid', 'true');
     if (originalDescription) await expect(field).toHaveAttribute('aria-describedby', originalDescription);
@@ -30,6 +34,9 @@ test('derivation validation focuses the current field and clears corrected error
   }
   await version.fill('1.5');
   await submit.press('Enter');
+  await version.fill('1001');
+  await expect(version).toHaveAttribute('aria-invalid', 'true');
+  await expect(error).toHaveText('Version must be a whole number from 1 through 999.');
   const scan = await new AxeBuilder({ page }).include('#version').include('#form-error')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);

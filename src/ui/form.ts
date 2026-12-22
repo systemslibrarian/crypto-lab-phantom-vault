@@ -1,7 +1,7 @@
 import type { CharsetConfig, VaultInputs } from '../types/vault';
 import { CHARSETS } from '../crypto/charset';
-import { MAX_LENGTH, MIN_LENGTH } from '../derive/length';
-import { MAX_VERSION, MIN_VERSION } from '../derive/version';
+import { isSupportedLength, MAX_LENGTH, MIN_LENGTH } from '../derive/length';
+import { isSupportedVersion, MAX_VERSION, MIN_VERSION } from '../derive/version';
 
 type ValidationField = 'masterPassphrase' | 'version' | 'length';
 
@@ -149,7 +149,7 @@ export function createForm(): FormController {
   };
   const editHandlers: Array<() => void> = [];
   const emitEdit = (): void => {
-    setError('');
+    if (!invalidField || invalidField.isValid()) setError('');
     for (const handler of editHandlers) {
       handler();
     }
@@ -271,7 +271,12 @@ export function createForm(): FormController {
     }
   }
 
-  let invalidField: { input: HTMLInputElement; description: string | null } | undefined;
+  const validationFields = {
+    masterPassphrase: { input: passphraseInput, isValid: () => Boolean(passphraseInput.value.trim()) },
+    version: { input: versionInput, isValid: () => isSupportedVersion(versionInput.valueAsNumber) },
+    length: { input: lengthInput, isValid: () => isSupportedLength(lengthInput.valueAsNumber) },
+  };
+  let invalidField: (typeof validationFields)[ValidationField] & { description: string | null } | undefined;
   function setError(message: string, field?: ValidationField): void {
     if (invalidField) {
       const { input, description } = invalidField;
@@ -282,9 +287,9 @@ export function createForm(): FormController {
     }
     errorNode.textContent = message;
     if (!field) return;
-    const input = { masterPassphrase: passphraseInput, version: versionInput, length: lengthInput }[field];
+    const { input, isValid } = validationFields[field];
     const description = input.getAttribute('aria-describedby');
-    invalidField = { input, description };
+    invalidField = { input, isValid, description };
     input.setAttribute('aria-invalid', 'true');
     input.setAttribute('aria-describedby', description ? `${description} ${errorNode.id}` : errorNode.id);
     input.focus();
