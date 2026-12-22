@@ -1,5 +1,5 @@
 {
-  "checkedUtc": "2026-12-21T14:40:15.852976+00:00",
+  "checkedUtc": "2026-12-22T02:59:25.460971+00:00",
   "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
   "records": [
     {
@@ -64,6 +64,63 @@
       "catalogId": "CL20103",
       "catalogRowAtCheck": 44903,
       "citation": "H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, 1997."
+    },
+    {
+      "doi": "10.6028/NIST.FIPS.180-4",
+      "crossrefDoi": "10.6028/nist.fips.180-4",
+      "title": "Secure Hash Standard (SHS)",
+      "authors": [
+        "National Institute of Standards and Technology (US)"
+      ],
+      "editors": [],
+      "year": 2015,
+      "publisher": "National Institute of Standards and Technology (U.S.)",
+      "citation": "National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015.",
+      "officialSource": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+      "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.180-4",
+      "catalogId": "CL18621",
+      "checkedUtc": "2026-12-22T02:59:25.460937+00:00",
+      "catalogRowAtCheck": 43654,
+      "catalogIdentityStatus": "Exact DOI and title matched to the current Master Catalog on 2026-12-22. Work identity only; no PDF byte-equivalence claim."
     }
-  ]
+  ],
+  "catalogSelection": {
+    "checkedUtc": "2026-12-22T02:59:25.460965+00:00",
+    "method": "Direct fit to the existing construction and secure implementation, preferring original publications and normative standards; venue and catalog review status considered. Bibliographic selection does not confer scientific review credit.",
+    "records": [
+      {
+        "doi": "10.17487/RFC8018",
+        "catalogId": "CL21397",
+        "catalogRowAtCheck": 46197,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact DOI and title matched to the current Master Catalog on 2026-12-22. Work identity only; no PDF byte-equivalence claim.",
+        "selectionReason": "The PBKDF2 construction and parameter reference."
+      },
+      {
+        "doi": "10.6028/NIST.SP.800-90Ar1",
+        "catalogId": "CL11482",
+        "catalogRowAtCheck": 35048,
+        "catalogReviewStatusAtCheck": "Reviewed",
+        "identityStatus": "Catalog title and 2015 year identify the DRBG recommendation; column N has no DOI. Reading retains the independently verified final Revision 1 DOI. Standard/edition identity only, not PDF byte equivalence.",
+        "selectionReason": "The June 2015 Revision 1 specification for the HMAC_DRBG component."
+      },
+      {
+        "doi": "10.17487/RFC2104",
+        "catalogId": "CL20103",
+        "catalogRowAtCheck": 44903,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact DOI and title matched to the current Master Catalog on 2026-12-22. Work identity only; no PDF byte-equivalence claim.",
+        "selectionReason": "The keyed-hash construction used by the derivation and deterministic-generator components."
+      },
+      {
+        "doi": "10.6028/NIST.FIPS.180-4",
+        "catalogId": "CL18621",
+        "catalogRowAtCheck": 43654,
+        "catalogReviewStatusAtCheck": "Reviewed",
+        "identityStatus": "Exact DOI and title matched to the current Master Catalog on 2026-12-22. Work identity only; no PDF byte-equivalence claim.",
+        "selectionReason": "Specifies SHA-256, the hash function instantiated by both the PBKDF2-HMAC and HMAC_DRBG components. The surrounding deterministic password profile remains lab-local and does not claim SP 800-90A entropy-input conformance."
+      }
+    ]
+  },
+  "enrichmentScope": "Minimum-four relevant catalog work selections for a deterministic password-derivation profile and the historical construction lineage of X25519 key agreement. Original publications and normative implementation standards preferred; teaching profiles and edition discrepancies are explicit."
 }
