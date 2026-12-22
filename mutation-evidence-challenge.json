@@ -1,0 +1,442 @@
+{
+  "recordedAt": "2026-12-22T14:50:18.577Z",
+  "testFile": "src/challenge/passphrase-guessing.test.ts",
+  "sourceSha256": "a432b92401a365680b1aa1e76b732d8c06eee32c35d638a762f012c165a78320",
+  "baselineArtifactSha256": "338fa9d55b13880397846caa52550c5a99f2737213e0d3737b72f6a7069a4138",
+  "restoredArtifactSha256": "338fa9d55b13880397846caa52550c5a99f2737213e0d3737b72f6a7069a4138",
+  "mutations": [
+    {
+      "name": "every passphrase wins",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "526e85101fe33ca6d6db9b5af0de43c635a2577ca688a49627000a6d4e475c0f",
+      "failedTest": "needs the exact passphrase: every public value and every character of the password counts"
+    },
+    {
+      "name": "only the first characters of the password are compared",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "6872ce44c66849e06e4d22bc917840ccb6605faf9f87ac22505018af8991c935",
+      "failedTest": "needs the exact passphrase: every public value and every character of the password counts"
+    },
+    {
+      "name": "capital and small letters in the password are the same",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "2e604cc51422a89eb6f51f28f046a50ef5006d61eff36303e189c495e5da77e1",
+      "failedTest": "needs the exact passphrase: every public value and every character of the password counts"
+    },
+    {
+      "name": "spaces around the returned passphrase are removed",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "5ac533320c11eb35487e254825417ede3f469e9104c224f06e0767890b76404a",
+      "failedTest": "needs the exact passphrase: every public value and every character of the password counts"
+    },
+    {
+      "name": "an empty answer wins",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "faa01096ef1681f3bf39bc1706c9abcc653915be503fd2e275902eeaf4e138ef",
+      "failedTest": "needs the exact passphrase: every public value and every character of the password counts"
+    },
+    {
+      "name": "an answer with only spaces stops the game",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "a651e14e1391f0b8baee8dc7360fcf89aeea4744ca17e9df556fc9e254aa9349",
+      "failedTest": "needs the exact passphrase: every public value and every character of the password counts"
+    },
+    {
+      "name": "the username does not count",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "63a4878f79b46271a5da4fa024e0bffaf84bfe56f3e4d0280800958f52a52e87",
+      "failedTest": "needs the exact passphrase: every public value and every character of the password counts"
+    },
+    {
+      "name": "the service does not count",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "c2695012a2dacf3d854c6bc76bd7edba7b79b19734dbc88a200948e4a8caaa68",
+      "failedTest": "needs the exact passphrase: every public value and every character of the password counts"
+    },
+    {
+      "name": "the version does not count",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "066f304ec6ca92094a71b2372807b4da2d4d7c82596508913077a3e436ea43c3",
+      "failedTest": "needs the exact passphrase: every public value and every character of the password counts"
+    },
+    {
+      "name": "the number of iterations does not count",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "b6f5680cbdcd1504340e24d484124001189f772cb1ac614769b6b2f7cbe83d3d",
+      "failedTest": "needs the exact passphrase: every public value and every character of the password counts"
+    },
+    {
+      "name": "the old password decides",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "23ce29bde2b10f5e945e42fa57d382763435ad1e7682d96066d98bdb60623885",
+      "failedTest": "judges the current password, not the old one"
+    },
+    {
+      "name": "every text from the wordlist wins",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "968ae5a67f0ab53fe3bfaffa0a8dd73793790243e8643a9d0896c71c0b52473c",
+      "failedTest": "judges the current password, not the old one"
+    },
+    {
+      "name": "the salt leaves out the version",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "bee3bf3c6e207cd7e6715219f913941fa42c8ecec9bad6eaa41f0d66166e16ca",
+      "failedTest": "gives the passwords that OpenSSL gives, also when the vault needs more bytes or a new attempt"
+    },
+    {
+      "name": "the generator starts without the name of the vault",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "eefceb98d1d23cb3e1acd3e3e9ae2f1f2ad29bf5746b31fe1efb9b3e95521ad9",
+      "failedTest": "gives the passwords that OpenSSL gives, also when the vault needs more bytes or a new attempt"
+    },
+    {
+      "name": "the generator repeats its first bytes",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "3040cadc81c88c653471b5277043087abfab1e80e4683cdb39947d666a82130c",
+      "failedTest": "gives the passwords that OpenSSL gives, also when the vault needs more bytes or a new attempt"
+    },
+    {
+      "name": "a password without all four classes is accepted",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "40fa5aec631041b36b8069858b5ac46da657aacf5349b76d18ed8e44d2ab6b0f",
+      "failedTest": "gives the passwords that OpenSSL gives, also when the vault needs more bytes or a new attempt"
+    },
+    {
+      "name": "refused bytes are replaced by the bytes that were used before",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "15b533003807e34d0c4869d6e48a1a82630524542b7801a0769cfff0b4f8fc6e",
+      "failedTest": "gives the passwords that OpenSSL gives, also when the vault needs more bytes or a new attempt"
+    },
+    {
+      "name": "the vault asks for fewer random bytes",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "db4e9f6835933bf54c7adac85382b6ff39d2ff53f8ae8cadaa7fcebfe6f85b23",
+      "failedTest": "gives the passwords that OpenSSL gives, also when the vault needs more bytes or a new attempt"
+    },
+    {
+      "name": "derive() uses the first passphrase for the whole list",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "2547e26d4090f1450334c3ff257f62451a2b8c15586f8a38418a65a9ef4f0d00",
+      "failedTest": "is won by testing the wordlist, and lost when the passphrase is not on the list that is tested"
+    },
+    {
+      "name": "the wordlist is shorter",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "a46478b5f452d6ef746eac48089f7a1f7686699f58794d0a98d75dd2aab338c6",
+      "failedTest": "pins the limits and the two cost settings"
+    },
+    {
+      "name": "the iteration limit allows many guesses at the high setting",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "e06542ffa9aeb50abe6d81a2abe0f880a5f96f7c29c72ae3511b98531c33d829",
+      "failedTest": "pins the limits and the two cost settings"
+    },
+    {
+      "name": "the low setting is higher",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "75ea81ec5e5bf4b2b4f47bb44a3fdc310dec4042c8c0959ae2b05ab311d75ef5",
+      "failedTest": "pins the limits and the two cost settings"
+    },
+    {
+      "name": "the high setting is not the one of the exhibits",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "a287f34236cad8e3fd703139fc9f70deb2792cd8ca3c49580ff5479caa1e0727",
+      "failedTest": "pins the limits and the two cost settings"
+    },
+    {
+      "name": "the call limit is doubled",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "315c18b89cb0ef2e0a308de1f5a9f2939ba31241620e581f226adfb69935eb45",
+      "failedTest": "pins the limits and the two cost settings"
+    },
+    {
+      "name": "calls are not limited",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "6959f625c0e728e508d4347468688e1730f6f226e0668281835834fc95a725f0",
+      "failedTest": "allows 256 calls to both methods together"
+    },
+    {
+      "name": "iterations are not limited",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "09f7c99d83d66c4df9a62253d407acbfbe2ff71e633969db876b48d486101062",
+      "failedTest": "allows 1,000,000 iterations in one game, and refuses a larger call before it does any work"
+    },
+    {
+      "name": "only one call at a time is compared with the iteration limit",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "f3e84a256e0beae11d61aa794e23571dd6d316e64a39fe63a06788adeca92556",
+      "failedTest": "allows 1,000,000 iterations in one game, and refuses a larger call before it does any work"
+    },
+    {
+      "name": "the last allowed iteration is refused",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "4df26d76c20d7b243b82243f9209aa2634f7d17074c423b744966e1262ae7351",
+      "failedTest": "allows 1,000,000 iterations in one game, and refuses a larger call before it does any work"
+    },
+    {
+      "name": "a call counts one guess, not one for each passphrase",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "c52e90a8a545d95a6411a6fae81b10457bb5dcdf75100dc8290c0f889fbc9e63",
+      "failedTest": "allows 1,000,000 iterations in one game, and refuses a larger call before it does any work"
+    },
+    {
+      "name": "a longer list is accepted",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "2e3c78a026b0d1bb64f067612da26b177c30389f233e3ff474025f2e6d43ba71",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "the whole wordlist does not fit into one call",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "2c544dbf16a8ccc26aeb00dabf63660228b1216ffedeeae11009c6d406c8ec91",
+      "failedTest": "accepts the largest call and the longest text"
+    },
+    {
+      "name": "an empty list is accepted",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "c637ad42011f4b386b21debd13f0ce0bc44107601297c3fd6c8ba7337ea7a4a2",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "every game has the same wordlist",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "6f64feecb69a8e477dcd8c6669229cc20236aa5db58b1aa942f721c997d07936",
+      "failedTest": "makes a new list of different passphrases for every game"
+    },
+    {
+      "name": "the wordlist may hold a passphrase twice",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "c45046d960eece3f583089ccac2cce74a170469e23ac757e59b4773a1884dd47",
+      "failedTest": "makes a new list of different passphrases for every game"
+    },
+    {
+      "name": "the number at the end of a passphrase is below 10",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "ab733428a85cc472ce3a55292e1a9b276b3de8cab92e998012fc49584e1a9b27",
+      "failedTest": "makes a new list of different passphrases for every game"
+    },
+    {
+      "name": "the old version is always the same",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "b87022bd7fe3169dc98900b9a6e6bc68359bf522dc8a92c0ac7ceef421f5c930",
+      "failedTest": "chooses the versions of the two passwords anew"
+    },
+    {
+      "name": "the master passphrase is always the first one",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "04bbee7b8f6de6e7ea9c8ad64e534048212f20d413b73fdeee9c9c1158ae228c",
+      "failedTest": "chooses the passphrase, the service, the user and the version anew"
+    },
+    {
+      "name": "the master passphrase comes from the first half of the list",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "2021e6077f22d4791e2f52d3e96f00a1743ec5447ef6cb95736a36260657e42b",
+      "failedTest": "chooses the passphrase, the service, the user and the version anew"
+    },
+    {
+      "name": "the master passphrase is not on the list",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "0dccb9ec0a9e6650ed8db2f510ccab2f85ced20f7755fd449336ed5fd084c46b",
+      "failedTest": "chooses the passphrase, the service, the user and the version anew"
+    },
+    {
+      "name": "the service is always the same",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "44c71500cf488c44c8523c0abdfb8f266e8ae8dedf94ea6e9d2b388cac675c4f",
+      "failedTest": "chooses the passphrase, the service, the user and the version anew"
+    },
+    {
+      "name": "the username is always the same",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "c2fa0af6c7fc670b023c865bc2dc40172ce279f50519a43a457e6f9a11319bb4",
+      "failedTest": "chooses the passphrase, the service, the user and the version anew"
+    },
+    {
+      "name": "the version of the one password is always the same",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "c4e0b0addfe98e14132cbb86e47c0abea73341260a3ee791a76da5672700a12b",
+      "failedTest": "chooses the passphrase, the service, the user and the version anew"
+    },
+    {
+      "name": "the first exercise uses the high setting",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "5fa111fd92946633db78eda55c09136f06d4ba5107d65519314d687442c0eb54",
+      "failedTest": "chooses the passphrase, the service, the user and the version anew"
+    },
+    {
+      "name": "the current password uses the low setting",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "0153970d85381bf5a63a49628f8850166e6d8e2aaa41cf0b856da46e6206bfd2",
+      "failedTest": "makes two passwords of one user, and the current one has the next version and the high setting"
+    },
+    {
+      "name": "both passwords have the same version",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "61468fd289e45a2f05ee1a8b1e44622d6fa01fcb9e031c125360d463955683d9",
+      "failedTest": "makes two passwords of one user, and the current one has the next version and the high setting"
+    },
+    {
+      "name": "the old password uses the high setting",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "d81cb8b35452b3ed029f2c5ba5f29c0a7490169e694977e38e3dad1cec595a9b",
+      "failedTest": "makes two passwords of one user, and the current one has the next version and the high setting"
+    },
+    {
+      "name": "the old password comes first",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "2702679e0bce5b08399ed65253cf2d58326785417c7cf7b2f751016d1841508c",
+      "failedTest": "makes two passwords of one user, and the current one has the next version and the high setting"
+    },
+    {
+      "name": "info() leaves out the last passphrase",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "6bbe6fdcedd7390667ef1396b977d2fd2b81d97e8017998df998c93e1d72da24",
+      "failedTest": "gives the program the wordlist, the stolen passwords and the limit, and nothing else"
+    },
+    {
+      "name": "info() gives only one stolen password",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "dca18fb66ae5f333e78d4c996454774b6ec2c70cb22e1167acabfc4a5c166ea1",
+      "failedTest": "gives the program the wordlist, the stolen passwords and the limit, and nothing else"
+    },
+    {
+      "name": "info() gives the master passphrase",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "8fa084259cfdd88cf2c3f470e33819f03fb205cb4a5b4e3c5e83ea3fa670b464",
+      "failedTest": "gives the program the wordlist, the stolen passwords and the limit, and nothing else"
+    },
+    {
+      "name": "info() leaves out the iteration limit",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "fb746eb1be784d20d3b7a5b1a29d1f35b58b745d7afd158147ce4698f9b88e4f",
+      "failedTest": "gives the program the wordlist, the stolen passwords and the limit, and nothing else"
+    },
+    {
+      "name": "info() accepts an argument",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "08ad1535e7d57bf3a0df4f6f3057303cc57bb877b253f89035315440d0b3424c",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "a call with too few or too many values is accepted",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "a1167dca2318134daf3c7b936a887fb2dfa863c08ea741873695648a32b3dcbb",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "one text is accepted in place of the list",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "3d88525cee70ad9dedc640a1f9a8113aca61b1e3681b86cd439557b99dc1812d",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "characters outside printable ASCII are accepted",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "e5c3ce9485532e1c56f136a0a564d06ea0fc1a6966c075a7352c3271d17b58ce",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "a line break at the end is accepted",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "00d390e30205e2ba1b5874b5cd740ffac60065f1f0ac59869238726df293aab7",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "only spaces are accepted as a passphrase",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "1571ddf9c5b68145de8858a248ef6944e31e88c5ef3d0fbcf7aebf5f84d376ca",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "a longer text is accepted in a call",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "0727eb8be04e41f629d182a3aefb0c61f86cf384e1fa9ed6b7d5c31311d9f6ed",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "only the first passphrase is checked",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "b52725048de6fd444c8ce802716190b60b6667fb0e8c8fae7b27262497d732d0",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "the service is not checked",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "f774ec437cbd62abf6c072e07e7b189648f9ace7f44fd5079b81b220809d4b42",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "the username is not checked",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "567689b2e985d1167fc3099a697ac7930496cf1153d9fadcfa44420984d8508d",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "every version is accepted",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "5d6ec169e7246ded3851690162f07c9efbbe2a93dd1c38a7086e807e81722161",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "fewer iterations are accepted",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "68b6d21998e2b898b140c2f6e7e4336feadad5e99936979329659a9b2cc79841",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "more iterations are accepted",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "5ea7e0cab5737c1d5b08633f9b2841c520fc6bd57ae05a409662936e461714e5",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "any number of iterations between the settings is accepted",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "9a4d579e162184624539ac19d1baa21aba729253e2fc996dc77002355e1f878b",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "a longer answer is accepted",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "824d10e32c0eb5433fe2d8baa0c1bba708363e20272be6ddb4562daa1c528e21",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "bytes get no advice",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "c7aeb1b6590ee94e7aeace0337ee1f51c7b5c777c34fc1e384b99be673d69114",
+      "failedTest": "decides every call and every answer as the shared table says"
+    },
+    {
+      "name": "a text outside the list is called a wrong passphrase",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "b721378f30ed7d5663df7d928639c8941ffa85d06a5a4ba66ac5b2daceaea7f1",
+      "failedTest": "explains every result in plain words"
+    },
+    {
+      "name": "the result hides the right passphrase",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "8278f0aece2c5881f93386e9600eb679fc76b5dc2d1afe686527b8a527170fd2",
+      "failedTest": "explains every result in plain words"
+    },
+    {
+      "name": "the record says that every answer is right",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "02a3f159d75559dafb4fccb87a4f0b3bd5a5df05782a683608e190136ea2b054",
+      "failedTest": "records what was asked, what was right and how much work it took"
+    },
+    {
+      "name": "the record names the returned text as the master passphrase",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "2dd5e907bfdd40291764a59c50149a38d5ed74c374513a66afc0006514ba414b",
+      "failedTest": "records what was asked, what was right and how much work it took"
+    },
+    {
+      "name": "guesses are not counted",
+      "file": "src/challenge/passphrase-guessing.ts",
+      "artifactSha256": "9d20dbc22fd9e730152f9cdd9e70cbbc9e361890e2be027d163fdfeb207622f4",
+      "failedTest": "records what was asked, what was right and how much work it took"
+    }
+  ],
+  "allKilled": true
+}

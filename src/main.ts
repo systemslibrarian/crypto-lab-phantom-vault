@@ -15,6 +15,7 @@ import { createStateDisplay } from './ui/state-display';
 import { createEntropyCap, WEAK_PRESET } from './ui/entropy-cap';
 import { createDistribution } from './ui/distribution';
 import { createCracker } from './ui/cracker';
+import { mountPhantomVaultChallenge } from './student-challenge';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) {
@@ -52,6 +53,9 @@ app.innerHTML = `
         </p>
       </aside>
     </header>
+    <aside class="challenge-callout" aria-label="Student challenge">
+      <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+    </aside>
 
     <div class="header-actions">
       <button type="button" class="ghost-button" id="open-modal">How It Works</button>
@@ -122,6 +126,7 @@ app.innerHTML = `
     <div id="mount-distribution"></div>
     <div id="mount-proof"></div>
     </main>
+    <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
 <!-- The muted footer look comes from color tokens, not a container opacity:
      an opacity group fades the links with everything else, and at .85 the
      accent links measured 4.30:1 (dark) / 3.75:1 (light) — under WCAG 1.4.3's
@@ -496,3 +501,21 @@ window.addEventListener('keydown', (event) => {
 window.addEventListener('beforeunload', () => {
   form.clearAllInputs();
 });
+
+// The Challenge comes last, when every exhibit above it has its final height. This markup is drawn
+// only once, so a student's program stays in the editor.
+const challenge = requireNode<HTMLElement>(app, '#challenge');
+mountPhantomVaultChallenge(challenge);
+
+// Earlier Challenge links in the Crypto Lab catalog used the first two names. The browser looks for
+// #challenge before this script has drawn it, so a direct link has to scroll here too.
+function openChallengeLink(): void {
+  if (location.hash === '#student-adversary' || location.hash === '#attack-challenge') {
+    history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+  } else if (location.hash !== '#challenge') {
+    return;
+  }
+  challenge.scrollIntoView({ block: 'start' });
+}
+openChallengeLink();
+window.addEventListener('hashchange', openChallengeLink);

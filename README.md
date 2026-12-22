@@ -4,6 +4,8 @@
 
 Phantom Vault is a stateless password derivation demo that combines PBKDF2-SHA-256, the HMAC_DRBG state-transition algorithm from SP 800-90A Rev.1 §10.1.2, and rejection sampling to deterministically produce service-specific passwords. Its surrounding invocation is a teaching profile: PBKDF2 output is supplied as the seed-like input and deterministic public context bytes are supplied in the nonce position. Those choices do not claim conformance with NIST's entropy-input, nonce, salt, or deployment profiles. The model is symmetric and deterministic: whoever knows the same inputs can regenerate the same output. This is not asymmetric cryptography, zero-knowledge proof storage, or threshold key management, and it does not provide account recovery if the passphrase is lost.
 
+In the Challenge, students write their own attack in Python. They search a small invented wordlist for the master passphrase behind a stolen site password, and they measure how often the attack works.
+
 ## When to Use It
 
 - The same complete inputs in this derivation profile reproduce the same classroom password. The passphrase is encoded in UTF-8, including surrounding spaces, without Unicode normalization. A passphrase containing only whitespace is rejected before derivation. The browser trims surrounding spaces from service and username and preserves their case. Free-form service labels are used as entered after that trimming.
@@ -30,6 +32,26 @@ PBKDF2 uses the exact entered passphrase bytes and a public salt computed by has
 3. **The DRBG ratchet.** Each `Generate` call is shown stepping the internal state forward — `K,V (before) → HMAC → K,V (after)` — with a plain-language note that **K** is the current HMAC key and **V** the running value, showing a state update within one invocation. A repeat of the same complete inputs reproduces that sequence.
 4. **Compare It.** The panel runs the real derivation several times with controlled input changes. Identical inputs demonstrate the construction's deterministic behavior. Differences after changing `version` or `service` are observations from that run, not proof that every distinct input has a distinct output; finite password spaces permit collisions. Version is a shared whole-number field from 1 through 999, and the panel explicitly declines to increment the upper endpoint. Comparison passwords stay hidden until you choose Show comparison passwords. Editing the inputs clears the comparison.
 5. **Break It — crack the master passphrase.** This exhibit shows how guessability depends on the passphrase source. After a derivation the panel is handed exactly what an attacker who stole *one* derived password would hold — the password and the public context (service, username, version, length, charset), never the passphrase, which is cleared from the form first. It then runs an offline dictionary attack: every candidate goes through the *real* pipeline (PBKDF2 at the shipped iteration count, HMAC-DRBG, rejection sampling) and the output is compared to the stolen password. A hit reports the credential-consistent candidate, format capacity, and a reachable-support upper bound limited by the seed. For the 64-character, 89-symbol format with every class required, the valid-string count is about 414.446 bits; reachable support is at most 256 bits. Seed collisions and later mapping collisions are both possible. Format counting supplies no output distribution, exact collision odds, entropy measurement or proof that the candidate is the unique original passphrase. The cross-service password is a real computed prediction that needs independent confirmation. A miss reports an honest exhaustion rather than a claim of safety. The search is deliberately toy-scale (8 candidates, one tab, sequential); the measured rate describes this tab, not an estimate of a dedicated attacker's speed.
+6. **Challenge.** Students write the attack themselves in Python and run it against fresh games. A second exercise compares two cost settings. See the next section.
+
+## Challenge: find the master passphrase in Python
+
+The student writes one function, `recover(oracle) -> str`. It runs in the page (Python in a sandboxed frame, nothing is sent to a server) or with the downloadable Python kit in [`python/`](python/README.md). Every game invents a user on a `*.example` service, a wordlist of 128 passphrases and a master passphrase from that list. The stolen passwords come from this lab's own derivation.
+
+- `oracle.info()` returns the wordlist, the stolen passwords with their public values (service, username, version, iterations) and the iteration limit.
+- `oracle.derive(passphrases, service, username, version, iterations)` returns one site password for each passphrase. It is the public derivation and does not know the secret.
+- All calls of `derive` together may use 1,000,000 PBKDF2 iterations in one game. This limit stands for the computing time of the attacker.
+
+**Win rule.** The page derives the password again from the returned passphrase and the public values. The game is won only when the result is the stolen password, character for character. In the second exercise the current password decides.
+
+| Exercise | What the program receives | Predicted result |
+| --- | --- | --- |
+| Find the master passphrase on a wordlist | one password, 1,000 iterations | the worked program wins every game with 128 guesses |
+| Two stolen passwords, two cost settings | the current password (600,000 iterations) and an old one of the same user (1,000 iterations) | the worked program attacks the old password and wins every game. A program that attacks only the current one can make one guess and wins about 1 game in 128 |
+
+A program that returns a passphrase from the list without a test wins about 1 game in 128. A program that searches a list without the master passphrase wins none: a passphrase that is on no wordlist stops this attack. An extended program measures the guesses per second at both settings and calculates the time for a list of 10,000,000 passphrases.
+
+The exhibits always use 600,000 iterations. The setting of 1,000 exists only in the Challenge. `src/challenge/passphrase-guessing.ts` runs PBKDF2 with that count and then this lab's own HMAC-DRBG and mapping functions. A test shows that the same function gives the same passwords as `derivePassword()` when it uses 600,000 iterations.
 
 ## What Can Go Wrong
 
@@ -73,6 +95,9 @@ A deterministic crypto pipeline needs bounded, reproducible evidence for each st
 - **Attack tests.** `src/attack/cracker.test.ts` drives the offline cracker against real derivations and pins both outcomes: a passphrase inside the wordlist is recovered at the right guess index and its cross-service pivot equals an independently derived password, while a passphrase outside the list exhausts and recovers nothing. It also checks that the *correct* passphrase under altered public context, and a truncated stolen password, both fail — so the match cannot be loosened into a membership or prefix test. Because the exhibit's real claim is not "the cracker works" but "the cracker only ever holds what an attacker holds", that claim is now tested directly: the stolen credential is asserted to carry no passphrase field, a spy on the derivation records that every guess run through the pipeline came from the wordlist and nowhere else (the one extra call being the pivot, which is allowed the passphrase only because the search just reproduced the stolen credential), and — the sharpest of them — a credential *deliberately contaminated* with the true passphrase, searched with a wordlist that does not contain it, must still recover nothing. An attack panel that quietly read the secret would pass every other test in this file and fail that one. `e2e/claims.spec.ts` repeats both paths in a browser and checks the panel's verdicts against values the vault's own deriver produces on screen: the pivot prediction on the success path, and on the failure path both the credential the search exhausted against and the pivot it goes on to predict once the wordlist contains the passphrase — proving the miss was about the wordlist and nothing else.
 - **Pipeline checks.** `src/derive/pipeline.test.ts` proves determinism for identical serialized inputs and pins selected changed-input examples as known observations. Those examples do not establish an injective mapping: version and service changes can collide after mapping into a finite password space.
 - **Capacity and seed controls.** `src/crypto/charset.test.ts` independently counts valid 64-character strings with exact BigInt dynamic programming, rather than reusing the floating-point inclusion-exclusion implementation. UI tests check that a large composition figure and format capacity above 256 cannot raise the seed ceiling. `e2e/seed-cap.spec.ts` derives and cracks a long output with the real worker/pipeline at desktop, 380px and 320px widths, checking the separate capacity/support disclosures and the absence of a uniqueness claim. These controls do not measure the seed distribution or establish full security.
+- **Challenge checks.** `src/challenge/passphrase-guessing.test.ts` and `python/tests/test_kit.py` read the same file, `python/fixtures/passphrase-guessing.json`. It holds two PBKDF2 vectors from RFC 7914, one NIST CAVP HMAC_DRBG vector, ten passwords computed with the OpenSSL command line, and a table of unusual calls and answers that the page and the kit must decide alike. `npm run test:challenge-mutations` makes 72 deliberate mistakes in the game code, one at a time, and requires the named test to fail each time. `mutation-evidence-challenge.json` records the last complete run.
+
+## Build & Verify
 
 Run everything with:
 
@@ -81,7 +106,10 @@ npm install
 npm run check   # type-check (app + tests) + tests + uniformity
 npm run build
 npm run test:e2e # full browser, accessibility and teaching controls
+npm run test:challenge-mutations # deliberate mistakes in the Challenge game
 ```
+
+`npm test` runs 20 Python tests of the kit, 76 tests with the Node test runner and 19 Vitest tests in `src/challenge`. `npm run test:e2e` runs 49 browser tests. The kit tests need Python 3.10 or newer and no packages.
 
 ## Data Sources
 

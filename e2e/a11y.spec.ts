@@ -208,9 +208,24 @@ async function scanEverything(page: Page, theme: string): Promise<void> {
   await scan(page, `${theme} / modal open`);
   await page.click('#close-modal');
   await expect(page.locator('#how-modal')).toBeHidden();
+
+  // The Challenge with every folded part open: once with a finished batch, and once with a run
+  // that stopped on an error.
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await openAllDetails(page);
+  await scan(page, `${theme} / Challenge result`);
+  await page.locator('#student-code').fill('def recover(oracle) -> str:\n    raise RuntimeError("stopped on purpose")\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await openAllDetails(page);
+  await scan(page, `${theme} / Challenge error`);
 }
 
 test('no WCAG A/AA violations in dark theme', async ({ page }) => {
+  test.setTimeout(300_000);
   await mount(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await scanEverything(page, 'dark');
