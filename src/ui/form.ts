@@ -3,15 +3,14 @@ import { CHARSETS } from '../crypto/charset';
 import { isSupportedLength, MAX_LENGTH, MIN_LENGTH } from '../derive/length';
 import { isSupportedVersion, MAX_VERSION, MIN_VERSION } from '../derive/version';
 
-type ValidationField = 'masterPassphrase' | 'version' | 'length';
-
 export interface FormController {
   element: HTMLElement;
   getInputs: () => VaultInputs;
+  validateInputs: () => boolean;
   setBusy: (busy: boolean) => void;
   clearSensitive: () => void;
   clearAllInputs: () => void;
-  setError: (message: string, field?: ValidationField) => void;
+  setError: (message: string) => void;
   setWarning: (message: string) => void;
   onDerive: (handler: () => void) => void;
   onProof: (handler: () => void) => void;
@@ -107,7 +106,7 @@ export function createForm(): FormController {
     </p>
 
     <p class="helper-text" id="form-warning" role="status" aria-live="polite"></p>
-    <p class="error-text" id="form-error" role="alert"></p>
+    <div class="error-text" id="form-error" role="alert"></div>
 
     <div class="form-actions">
       <button type="button" id="derive-button" class="action-button">Derive Password</button>
@@ -149,7 +148,10 @@ export function createForm(): FormController {
   };
   const editHandlers: Array<() => void> = [];
   const emitEdit = (): void => {
-    if (!invalidField || invalidField.isValid()) setError('');
+    runtimeError.remove();
+    for (const field of validationFields) {
+      if (field.error.isConnected && field.isValid()) clearFieldError(field);
+    }
     for (const handler of editHandlers) {
       handler();
     }
@@ -271,28 +273,53 @@ export function createForm(): FormController {
     }
   }
 
-  const validationFields = {
-    masterPassphrase: { input: passphraseInput, isValid: () => Boolean(passphraseInput.value.trim()) },
-    version: { input: versionInput, isValid: () => isSupportedVersion(versionInput.valueAsNumber) },
-    length: { input: lengthInput, isValid: () => isSupportedLength(lengthInput.valueAsNumber) },
-  };
-  let invalidField: (typeof validationFields)[ValidationField] & { description: string | null } | undefined;
-  function setError(message: string, field?: ValidationField): void {
-    if (invalidField) {
-      const { input, description } = invalidField;
-      input.removeAttribute('aria-invalid');
-      if (description) input.setAttribute('aria-describedby', description);
-      else input.removeAttribute('aria-describedby');
-      invalidField = undefined;
+  const validationFields = [
+    {
+      input: passphraseInput,
+      isValid: () => Boolean(passphraseInput.value.trim()),
+      message: 'Master passphrase cannot be empty or whitespace-only.',
+    },
+    {
+      input: versionInput,
+      isValid: () => isSupportedVersion(versionInput.valueAsNumber),
+      message: `Version must be a whole number from ${MIN_VERSION} through ${MAX_VERSION}.`,
+    },
+    {
+      input: lengthInput,
+      isValid: () => isSupportedLength(lengthInput.valueAsNumber),
+      message: `Length must be a whole number between ${MIN_LENGTH} and ${MAX_LENGTH}.`,
+    },
+  ].map(({ input, isValid, message }) => {
+    const error = document.createElement('p');
+    error.id = `${input.id}-error`;
+    error.textContent = message;
+    return { input, isValid, error, description: input.getAttribute('aria-describedby') };
+  });
+  const runtimeError = document.createTextNode('');
+
+  function clearFieldError({ input, error, description }: (typeof validationFields)[number]): void {
+    error.remove();
+    input.removeAttribute('aria-invalid');
+    if (description) input.setAttribute('aria-describedby', description);
+    else input.removeAttribute('aria-describedby');
+  }
+
+  function validateInputs(): boolean {
+    runtimeError.remove();
+    const invalidFields = validationFields.filter((field) => !field.isValid());
+    for (const field of validationFields) clearFieldError(field);
+    for (const { input, error, description } of invalidFields) {
+      errorNode.append(error);
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', description ? `${description} ${error.id}` : error.id);
     }
-    errorNode.textContent = message;
-    if (!field) return;
-    const { input, isValid } = validationFields[field];
-    const description = input.getAttribute('aria-describedby');
-    invalidField = { input, isValid, description };
-    input.setAttribute('aria-invalid', 'true');
-    input.setAttribute('aria-describedby', description ? `${description} ${errorNode.id}` : errorNode.id);
-    input.focus();
+    invalidFields[0]?.input.focus();
+    return invalidFields.length === 0;
+  }
+
+  function setError(message: string): void {
+    runtimeError.data = message;
+    errorNode.append(runtimeError);
   }
 
   function setWarning(message: string): void {
@@ -341,6 +368,7 @@ export function createForm(): FormController {
   return {
     element: wrapper,
     getInputs,
+    validateInputs,
     setBusy,
     clearSensitive,
     clearAllInputs,

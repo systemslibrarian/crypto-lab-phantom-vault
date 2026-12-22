@@ -8,8 +8,6 @@ import {
   hasPrintableAsciiCompositionModel,
 } from './crypto/charset';
 import { derivePassword, type PipelineStep } from './derive/pipeline';
-import { isSupportedLength, MAX_LENGTH, MIN_LENGTH } from './derive/length';
-import { isSupportedVersion, MAX_VERSION, MIN_VERSION } from './derive/version';
 import { createForm } from './ui/form';
 import { createOutput } from './ui/output';
 import { createProof } from './ui/proof';
@@ -363,27 +361,12 @@ async function runDerivation(forProof = false): Promise<void> {
   // An explicit retry replaces the displayed derivation, even when the
   // previous run already erased the passphrase and validation stops here.
   retireResults();
-  form.setError('');
   form.setWarning('');
   output.setDerivationStatus('');
   resetProgress();
 
+  if (!form.validateInputs()) return;
   const inputs = form.getInputs();
-
-  if (!inputs.masterPassphrase.trim()) {
-    form.setError('Master passphrase cannot be empty or whitespace-only.', 'masterPassphrase');
-    return;
-  }
-
-  if (!isSupportedVersion(inputs.version)) {
-    form.setError(`Version must be a whole number from ${MIN_VERSION} through ${MAX_VERSION}.`, 'version');
-    return;
-  }
-
-  if (!isSupportedLength(inputs.length)) {
-    form.setError(`Length must be a whole number between ${MIN_LENGTH} and ${MAX_LENGTH}.`, 'length');
-    return;
-  }
 
   const enabledClasses = [inputs.charset.lowercase, inputs.charset.uppercase, inputs.charset.digits, inputs.charset.symbols].filter(Boolean).length;
   const warnings: string[] = [];
