@@ -194,7 +194,7 @@
         "doi": "10.1145/1102120.1102168",
         "catalogId": "CL10296",
         "identityStatus": "DOI, title, year and first author matched between the Master Catalog row and OpenAlex on 2026-12-23. Work identity only; no PDF byte-equivalence claim.",
-        "selectionReason": "Shows that human-memorable passwords fall to smart-dictionary attacks built from Markov models of natural language even when the space of possible passwords is large. In this lab the master passphrase is that memorable secret: the Break It panel and the Challenge recover it however large the derived password's format capacity is."
+        "selectionReason": "Shows that human-memorable passwords are open to smart-dictionary attacks built from Markov models of natural language even when the space of possible passwords is large; in this lab the master passphrase is that memorable secret, and the Break It panel and the Challenge recover it whenever it is on their wordlist, however large the derived password's format capacity is."
       },
       {
         "doi": "10.1109/SP.2012.49",
@@ -206,7 +206,7 @@
         "doi": "10.1109/TDSC.2018.2878697",
         "catalogId": "EP2018-0097",
         "identityStatus": "DOI, title, year and first author matched between the Master Catalog row and OpenAlex on 2026-12-23. Work identity only; no PDF byte-equivalence claim.",
-        "selectionReason": "Shows that part of every PBKDF2-HMAC-SHA-1 iteration can be precomputed once or replaced by cheaper instructions, so an attacker can guess faster than a straightforward implementation; this lab uses HMAC-SHA-256, and the guesses per second measured in the Challenge describe one browser tab, not a dedicated attacker."
+        "selectionReason": "Shows that part of each PBKDF2-HMAC-SHA-1 iteration can be computed once in advance or replaced by cheaper instructions, and explains how an attacker can use this to speed up a brute-force attack; this lab uses HMAC-SHA-256, and the guesses per second that the Break It panel and the Challenge measure are one ordinary implementation's rate, not a dedicated attacker's."
       }
     ]
   },

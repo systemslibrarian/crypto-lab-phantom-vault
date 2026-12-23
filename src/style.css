@@ -1083,6 +1083,9 @@ main > .challenge-callout a { font-weight: 700; text-decoration: underline; text
   --student-mono: var(--mono);
   --student-display: var(--sans);
   min-width: 0;
+  /* The panel now stands inside <main>, after the last exhibit; this keeps the 1rem gap it had above it
+     when it was a sibling of <main> in the .shell grid. */
+  margin-top: 1rem;
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 12px;
