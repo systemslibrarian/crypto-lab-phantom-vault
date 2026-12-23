@@ -1,5 +1,13 @@
 [
   {
+    "label": "Stateless password derivation with key stretching",
+    "citation": "J. Alex Halderman, Brent Waters, Edward W. Felten. A Convenient Method for Securely Managing Passwords. Proceedings of the 14th International Conference on World Wide Web (WWW '05), ACM, 2005.",
+    "doi": "10.1145/1060745.1060815",
+    "catalogId": "CL32301",
+    "checkedUtc": "2026-12-23",
+    "note": "Computes a separate password for every account from one short memorized password with a deliberately slow hash, so that brute-force guessing stays costly, in a nearly stateless design: the idea this lab builds with PBKDF2, HMAC-DRBG and rejection sampling."
+  },
+  {
     "label": "Password-based key derivation",
     "citation": "K. Moriarty (editor), B. Kaliski, A. Rusch. PKCS #5: Password-Based Cryptography Specification Version 2.1. RFC 8018, 2017.",
     "doi": "10.17487/RFC8018",
@@ -30,5 +38,29 @@
     "catalogId": "CL18621",
     "checkedUtc": "2026-12-22",
     "note": "Specifies SHA-256, the hash function instantiated by both the PBKDF2-HMAC and HMAC_DRBG components. The surrounding deterministic password profile remains lab-local and does not claim SP 800-90A entropy-input conformance."
+  },
+  {
+    "label": "Smart-dictionary attack on memorable passwords",
+    "citation": "Arvind Narayanan, Vitaly Shmatikov. Fast Dictionary Attacks on Passwords Using Time-Space Tradeoff. Proceedings of the 12th ACM Conference on Computer and Communications Security (CCS '05), ACM, 2005.",
+    "doi": "10.1145/1102120.1102168",
+    "catalogId": "CL10296",
+    "checkedUtc": "2026-12-23",
+    "note": "Shows that human-memorable passwords fall to smart-dictionary attacks built from Markov models of natural language even when the space of possible passwords is large. In this lab the master passphrase is that memorable secret: the Break It panel and the Challenge recover it however large the derived password's format capacity is."
+  },
+  {
+    "label": "Measuring how guessable passwords are",
+    "citation": "Joseph Bonneau. The Science of Guessing: Analyzing an Anonymized Corpus of 70 Million Passwords. 2012 IEEE Symposium on Security and Privacy, IEEE, 2012.",
+    "doi": "10.1109/SP.2012.49",
+    "catalogId": "CL18470",
+    "checkedUtc": "2026-12-23",
+    "note": "Replaces Shannon entropy with partial guessing metrics and estimates that user-chosen passwords give only about 20 bits of security against an optimal offline dictionary attack; read it beside this lab's composition score, a length-times-character-pool estimate that does not measure how guessable a passphrase is."
+  },
+  {
+    "label": "Speeding up PBKDF2 for an attacker",
+    "citation": "Andrea Visconti, Federico Gorla. Exploiting an HMAC-SHA-1 Optimization to Speed Up PBKDF2. IEEE Transactions on Dependable and Secure Computing, 2018.",
+    "doi": "10.1109/TDSC.2018.2878697",
+    "catalogId": "EP2018-0097",
+    "checkedUtc": "2026-12-23",
+    "note": "Shows that part of every PBKDF2-HMAC-SHA-1 iteration can be precomputed once or replaced by cheaper instructions, so an attacker can guess faster than a straightforward implementation; this lab uses HMAC-SHA-256, and the guesses per second measured in the Challenge describe one browser tab, not a dedicated attacker."
   }
 ]

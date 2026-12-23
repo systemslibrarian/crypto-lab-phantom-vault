@@ -1,0 +1,22 @@
+[
+  {
+    "id": "kdf-arena",
+    "title": "KDF Arena"
+  },
+  {
+    "id": "bcrypt-forge",
+    "title": "Bcrypt Forge"
+  },
+  {
+    "id": "drbg-arena",
+    "title": "DRBG Arena"
+  },
+  {
+    "id": "corrupted-oracle",
+    "title": "Corrupted Oracle"
+  },
+  {
+    "id": "quantum-vault-kpqc",
+    "title": "Quantum Vault KpqC"
+  }
+]

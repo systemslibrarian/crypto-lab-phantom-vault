@@ -80,14 +80,6 @@ npm install
 npm run dev
 ```
 
-## Related Demos
-
-- [crypto-lab-kdf-arena](https://systemslibrarian.github.io/crypto-lab-kdf-arena/) — compares HKDF, PBKDF2, scrypt, and Argon2id.
-- [crypto-lab-bcrypt-forge](https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/) — bcrypt password hashing and cost factors.
-- [crypto-lab-drbg-arena](https://systemslibrarian.github.io/crypto-lab-drbg-arena/) — HMAC_DRBG, CTR_DRBG, and Hash_DRBG per NIST SP 800-90A.
-- [crypto-lab-corrupted-oracle](https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/) — DRBG backdoor demonstration (Dual_EC_DRBG) and analysis lineage.
-- [crypto-lab-quantum-vault-kpqc](https://systemslibrarian.github.io/crypto-lab-quantum-vault-kpqc/) — post-quantum-oriented vault exploration.
-
 ## Verifying Correctness
 
 A deterministic crypto pipeline needs bounded, reproducible evidence for each stage. This project ships checks for the named implementation claims rather than treating a few outputs as a proof of deployment security:
@@ -132,11 +124,29 @@ npm run test:challenge-mutations # deliberate mistakes in the Challenge game
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Stateless password derivation with key stretching.** J. Alex Halderman, Brent Waters, Edward W. Felten. A Convenient Method for Securely Managing Passwords. Proceedings of the 14th International Conference on World Wide Web (WWW '05), ACM, 2005. [doi:10.1145/1060745.1060815](https://doi.org/10.1145/1060745.1060815). Computes a separate password for every account from one short memorized password with a deliberately slow hash, so that brute-force guessing stays costly, in a nearly stateless design: the idea this lab builds with PBKDF2, HMAC-DRBG and rejection sampling.
 - **Password-based key derivation.** K. Moriarty (editor), B. Kaliski, A. Rusch. PKCS #5: Password-Based Cryptography Specification Version 2.1. RFC 8018, 2017. [doi:10.17487/RFC8018](https://doi.org/10.17487/RFC8018). The PBKDF2 construction and parameter reference.
 - **Deterministic random-bit generation.** Elaine B. Barker, John M. Kelsey. Recommendation for Random Number Generation Using Deterministic Random Bit Generators. NIST SP 800-90A Revision 1, 2015. [doi:10.6028/NIST.SP.800-90Ar1](https://doi.org/10.6028/NIST.SP.800-90Ar1). The June 2015 Revision 1 specification for the HMAC_DRBG component.
 - **HMAC component.** H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, 1997. [doi:10.17487/RFC2104](https://doi.org/10.17487/RFC2104). The keyed-hash construction used by the derivation and deterministic-generator components.
 - **SHA-256 function specification.** National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. [doi:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4). Specifies SHA-256, the hash function instantiated by both the PBKDF2-HMAC and HMAC_DRBG components. The surrounding deterministic password profile remains lab-local and does not claim SP 800-90A entropy-input conformance.
+- **Smart-dictionary attack on memorable passwords.** Arvind Narayanan, Vitaly Shmatikov. Fast Dictionary Attacks on Passwords Using Time-Space Tradeoff. Proceedings of the 12th ACM Conference on Computer and Communications Security (CCS '05), ACM, 2005. [doi:10.1145/1102120.1102168](https://doi.org/10.1145/1102120.1102168). Shows that human-memorable passwords fall to smart-dictionary attacks built from Markov models of natural language even when the space of possible passwords is large. In this lab the master passphrase is that memorable secret: the Break It panel and the Challenge recover it however large the derived password's format capacity is.
+- **Measuring how guessable passwords are.** Joseph Bonneau. The Science of Guessing: Analyzing an Anonymized Corpus of 70 Million Passwords. 2012 IEEE Symposium on Security and Privacy, IEEE, 2012. [doi:10.1109/SP.2012.49](https://doi.org/10.1109/SP.2012.49). Replaces Shannon entropy with partial guessing metrics and estimates that user-chosen passwords give only about 20 bits of security against an optimal offline dictionary attack; read it beside this lab's composition score, a length-times-character-pool estimate that does not measure how guessable a passphrase is.
+- **Speeding up PBKDF2 for an attacker.** Andrea Visconti, Federico Gorla. Exploiting an HMAC-SHA-1 Optimization to Speed Up PBKDF2. IEEE Transactions on Dependable and Secure Computing, 2018. [doi:10.1109/TDSC.2018.2878697](https://doi.org/10.1109/TDSC.2018.2878697). Shows that part of every PBKDF2-HMAC-SHA-1 iteration can be precomputed once or replaced by cheaper instructions, so an attacker can guess faster than a straightforward implementation; this lab uses HMAC-SHA-256, and the guesses per second measured in the Challenge describe one browser tab, not a dedicated attacker.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [KDF Arena](https://systemslibrarian.github.io/crypto-lab-kdf-arena/)
+- [Bcrypt Forge](https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/)
+- [DRBG Arena](https://systemslibrarian.github.io/crypto-lab-drbg-arena/)
+- [Corrupted Oracle](https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/)
+- [Quantum Vault KpqC](https://systemslibrarian.github.io/crypto-lab-quantum-vault-kpqc/)
+
+<!-- END GENERATED RELATED DEMOS -->
