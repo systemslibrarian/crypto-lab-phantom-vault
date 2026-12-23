@@ -56,8 +56,19 @@ app.innerHTML = `
     <aside class="challenge-callout" aria-label="Student challenge">
       <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
     </aside>
+    <nav class="exhibit-strip" aria-label="Exhibits">
+      <ol role="list">
+        <li><a class="exhibit-strip-item" href="#exhibit-derive"><span class="exhibit-strip-num" aria-hidden="true">01</span> Derive Password</a></li>
+        <li><a class="exhibit-strip-item" href="#mount-entropy-cap"><span class="exhibit-strip-num" aria-hidden="true">02</span> The entropy cap</a></li>
+        <li><a class="exhibit-strip-item" href="#mount-cracker"><span class="exhibit-strip-num" aria-hidden="true">03</span> Break it</a></li>
+        <li><a class="exhibit-strip-item" href="#mount-state"><span class="exhibit-strip-num" aria-hidden="true">04</span> HMAC-DRBG State Machine</a></li>
+        <li><a class="exhibit-strip-item" href="#mount-distribution"><span class="exhibit-strip-num" aria-hidden="true">05</span> Seeing modulo bias</a></li>
+        <li><a class="exhibit-strip-item" href="#mount-proof"><span class="exhibit-strip-num" aria-hidden="true">06</span> Compare It</a></li>
+        <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">07</span> Challenge</a></li>
+      </ol>
+    </nav>
 
-    <div class="header-actions">
+    <div class="header-actions" id="exhibit-derive">
       <button type="button" class="ghost-button" id="open-modal">How It Works</button>
       <button
         type="button"
@@ -125,17 +136,8 @@ app.innerHTML = `
     <div id="mount-state"></div>
     <div id="mount-distribution"></div>
     <div id="mount-proof"></div>
-    </main>
     <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
-<!-- The muted footer look comes from color tokens, not a container opacity:
-     an opacity group fades the links with everything else, and at .85 the
-     accent links measured 4.30:1 (dark) / 3.75:1 (light) — under WCAG 1.4.3's
-     4.5:1 — while reading as passing values in the stylesheet. -->
-<footer style="margin-top:3rem;padding:2rem 1rem;border-top:1px solid rgba(128,128,128,.25);text-align:center;font-size:.85rem;line-height:1.9;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace">
-  <div><strong>Related demos:</strong> <a href="https://systemslibrarian.github.io/crypto-lab-kdf-arena/" style="color:var(--accent)">kdf-arena</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/" style="color:var(--accent)">bcrypt-forge</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-drbg-arena/" style="color:var(--accent)">drbg-arena</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/" style="color:var(--accent)">corrupted-oracle</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-quantum-vault-kpqc/" style="color:var(--accent)">quantum-vault-kpqc</a></div>
-  <div style="margin-top:.5rem"><a href="https://github.com/systemslibrarian/crypto-lab-phantom-vault" style="color:var(--accent)">Source on GitHub</a> &middot; <a href="https://crypto-lab.systemslibrarian.dev/" style="color:var(--accent)">More crypto-lab demos</a></div>
-  <div style="margin-top:.75rem">&ldquo;So whether you eat or drink or whatever you do, do it all for the glory of God.&rdquo; &mdash; 1 Corinthians 10:31</div>
-</footer>
+    </main>
   </div>
 
   <dialog id="how-modal" aria-labelledby="how-modal-title">
