@@ -36,7 +36,7 @@ PBKDF2 uses the exact entered passphrase bytes and a public salt computed by has
 
 ## Challenge: find the master passphrase in Python
 
-The student writes one function, `recover(oracle) -> str`. It runs in the page (Python in a sandboxed frame, nothing is sent to a server) or with the downloadable Python kit in [`python/`](python/README.md). Every game invents a user on a `*.example` service, a wordlist of 128 passphrases and a master passphrase from that list. The stolen passwords come from this lab's own derivation.
+The student writes one function, `recover(oracle) -> str`. In the page, it runs in a sandboxed frame and nothing is sent to a server. The downloadable [Python kit](python/README.md) runs the selected file with your local account’s permissions. Run only your own or trusted Python files. Every game invents a user on a `*.example` service, a wordlist of 128 passphrases and a master passphrase from that list. The stolen passwords come from this lab's own derivation.
 
 - `oracle.info()` returns the wordlist, the stolen passwords with their public values (service, username, version, iterations) and the iteration limit.
 - `oracle.derive(passphrases, service, username, version, iterations)` returns one site password for each passphrase. It is the public derivation and does not know the secret.

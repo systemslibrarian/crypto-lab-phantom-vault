@@ -1,3 +1,4 @@
+import { addNativeKitNotice } from './native-kit-notice';
 import 'crypto-lab-hidden-bit/experiments/style.css';
 import {
   mountStudentWorkspace,
@@ -151,6 +152,7 @@ export function mountPhantomVaultChallenge(panel: HTMLElement): StudentWorkspace
     pythonKit: { href: 'phantom-vault-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: 'phantom-vault-challenge.json',
     onMount: (mounted) => {
+      addNativeKitNotice(mounted);
       // The shared quick reference says that recover() returns bytes. In this lab it returns a text.
       for (const item of mounted.querySelectorAll('#student-python-reference li')) {
         const text = item.textContent ?? '';
