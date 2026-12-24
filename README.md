@@ -103,7 +103,7 @@ npm run test:e2e # full browser, accessibility and teaching controls
 npm run test:challenge-mutations # deliberate mistakes in the Challenge game
 ```
 
-`npm test` runs 20 Python tests of the kit, 76 tests with the Node test runner and 19 Vitest tests in `src/challenge`. `npm run test:e2e` runs 49 browser tests. The kit tests need Python 3.10 or newer and no packages.
+`npm test` runs 27 Python tests of the kit, 76 tests with the Node test runner and 19 Vitest tests in `src/challenge`. `npm run test:e2e` runs 49 browser tests. The kit tests need Python 3.10 or newer and no packages.
 
 ## Data Sources
 
