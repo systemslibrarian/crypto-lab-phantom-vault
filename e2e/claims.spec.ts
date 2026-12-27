@@ -144,6 +144,7 @@ test('break-it panel genuinely fails outside the wordlist, and the same credenti
   );
   await expect(page.locator('[data-crack-recovered]')).toHaveText(STRONG);
   await expect(page.locator('[data-crack-pivot]')).not.toHaveText(stolen);
+  await expect(page.locator('#crack-status')).toContainText('was found after 1 guess.');
 
   // Tie the FAILURE verdict to values the page computed, not just to its copy.
   // The credential the search exhausted against was a perfectly crackable one —

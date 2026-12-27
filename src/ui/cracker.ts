@@ -12,6 +12,8 @@ import { PBKDF2_SEED_BITS } from '../crypto/seed-size';
 
 const ITERATIONS = PBKDF2_ITERATIONS.toLocaleString('en-US');
 
+const guessCount = (n: number): string => `${n} guess${n === 1 ? '' : 'es'}`;
+
 /**
  * Counted from the live charset, never quoted. The copy here used to say 94;
  * the shipped alphabet is 26 + 26 + 10 + 27 = 89, and interpolating it means
@@ -134,7 +136,7 @@ export function createCracker(): CrackerController {
     const rate = outcome.guessesPerSecond;
     const rateLine =
       `<p class="crack-metric">Measured in this tab: <strong>${outcome.guessesTried}</strong> full ` +
-      `derivations in <strong>${outcome.elapsedMs} ms</strong> — ` +
+      `derivation${outcome.guessesTried === 1 ? '' : 's'} in <strong>${outcome.elapsedMs} ms</strong> — ` +
       `<strong>${rate.toFixed(2)} guesses/second</strong>. That rate is what ${ITERATIONS} PBKDF2 ` +
       `iterations buys: at it, exhausting a 40-bit passphrase would take ${exhaustionTime(40, rate)}, ` +
       `and a 60-bit one ${exhaustionTime(60, rate)}. Those are extrapolations at this tab's measured rate.` +
@@ -169,7 +171,7 @@ export function createCracker(): CrackerController {
         of entries long and is ordered by how often people actually choose each one.</p>
         ${rateLine}
       `;
-      status.textContent = `Attack finished: dictionary exhausted after ${outcome.guessesTried} guesses. Master passphrase not recovered.`;
+      status.textContent = `Attack finished: dictionary exhausted after ${guessCount(outcome.guessesTried)}. Master passphrase not recovered.`;
       return;
     }
 
@@ -212,7 +214,7 @@ export function createCracker(): CrackerController {
       ${PBKDF2_SEED_BITS}-bit seed ceiling. Actual entropy remains unknown.</p>
       ${rateLine}
     `;
-    status.textContent = `Attack finished: a credential-consistent passphrase was found after ${outcome.guessesTried} guesses.`;
+    status.textContent = `Attack finished: a credential-consistent passphrase was found after ${guessCount(outcome.guessesTried)}.`;
   }
 
   runButton.addEventListener('click', () => {
@@ -227,7 +229,7 @@ export function createCracker(): CrackerController {
     running = true;
     syncButton();
     resultBox.innerHTML = '';
-    status.textContent = `Running ${wordlist.length} full derivations…`;
+    status.textContent = `Running ${wordlist.length} full derivation${wordlist.length === 1 ? '' : 's'}…`;
 
     // The generation this attack belongs to. If a new derivation re-arms the
     // panel mid-search, everything this attack says from then on — progress
