@@ -53,7 +53,7 @@ A program that returns a passphrase from the list without a test wins about 1 ga
 
 The exhibits always use 600,000 iterations. The setting of 1,000 exists only in the Challenge. `src/challenge/passphrase-guessing.ts` runs PBKDF2 with that count and then this lab's own HMAC-DRBG and mapping functions. A test shows that the same function gives the same passwords as `derivePassword()` when it uses 600,000 iterations.
 
-**The page's security policy changed for the Challenge.** This page's Content Security Policy (the browser's list of what the page may load and run) now also lets the page run WebAssembly and scripts from `blob:` addresses, so that student Python can run in the page. In policy terms, `script-src` gained `'wasm-unsafe-eval'` and `blob:` (it was `'self' 'unsafe-inline'`). It still blocks scripts, styles, images and data from every other site, and it still blocks `eval()`. Students are told this under the editor.
+**The page's security policy changed for the Challenge.** This page's Content Security Policy (the browser's list of what the page may load and run) now also lets the page run WebAssembly and scripts from `blob:` addresses, so that student Python can run in the page. In policy terms, `script-src` gained `'wasm-unsafe-eval'` and `blob:`, and it lost `'unsafe-inline'`: the page's two inline scripts and the one in the Python runner's frame are now named by their SHA-256 hashes, and any other inline script is refused. `src/csp.test.ts` recomputes the hashes. The policy still blocks scripts, styles, images and data from every other site, and it still blocks `eval()`. Students are told this under the editor.
 
 ## What Can Go Wrong
 
@@ -103,7 +103,7 @@ npm run test:e2e # full browser, accessibility and teaching controls
 npm run test:challenge-mutations # deliberate mistakes in the Challenge game
 ```
 
-`npm test` runs 27 Python tests of the kit, 76 tests with the Node test runner and 19 Vitest tests in `src/challenge`. `npm run test:e2e` runs 52 browser tests. The kit tests need Python 3.10 or newer and no packages.
+`npm test` runs 27 Python tests of the kit, 78 tests with the Node test runner and 19 Vitest tests in `src/challenge`. `npm run test:e2e` runs 52 browser tests. The kit tests need Python 3.10 or newer and no packages.
 
 ## Data Sources
 

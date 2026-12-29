@@ -168,7 +168,7 @@ test.describe('Python Challenge', () => {
     }, LAB.reading)).toEqual({ count: 1, footer: true, reading: true });
     // The reading list keeps every entry that it had. Later additions are welcome.
     expect(await page.locator(`${LAB.reading} li`).count()).toBeGreaterThanOrEqual(LAB.readingItems);
-    await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.10.1');
+    await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.28.1');
     await expect(page.locator('#challenge')).toHaveAttribute('data-pyodide-version', '314.0.8');
     expect(
       await page.locator('[data-challenge-part]').evaluateAll((nodes) =>
