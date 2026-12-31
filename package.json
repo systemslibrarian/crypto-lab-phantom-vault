@@ -31,7 +31,7 @@
     "@types/node": "^26.6.12",
     "autoprefixer": "^10.7.1",
     "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b34e766076c3bcfa14baa18bb69bde9161f7dd6c",
-    "jsdom": "^30.1.3",
+    "jsdom": "^31.3.0",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.16",
